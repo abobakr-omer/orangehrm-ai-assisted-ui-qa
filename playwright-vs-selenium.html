@@ -1,0 +1,1448 @@
+<title>Playwright for Selenium Engineers</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+
+  :root {
+    --paper: #f7f5f1;
+    --surface: #ffffff;
+    --surface-2: #efece5;
+    --ink: #1c1a17;
+    --ink-2: #4a453e;
+    --ink-muted: #85796d;
+    --line: #e3ddd2;
+    --line-strong: #cdc4b4;
+
+    --pw: #0f8a7c;
+    --pw-ink: #0a6b60;
+    --pw-wash: #e2f4f1;
+    --pw-dim: #6ab8ae;
+
+    --java: #c0631f;
+    --java-ink: #9a4e16;
+    --java-wash: #fbe9d9;
+
+    --eq-exact: #2f8f4e;
+    --eq-exact-wash: #e3f4e8;
+    --eq-approx: #b8860b;
+    --eq-approx-wash: #faf1da;
+    --eq-diff: #6d4fa8;
+    --eq-diff-wash: #ece5f6;
+
+    --shadow: rgba(30, 25, 15, 0.08);
+    --font-display: 'Inter', -apple-system, sans-serif;
+    --font-body: 'Inter', -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #17140f;
+      --surface: #201c16;
+      --surface-2: #27221a;
+      --ink: #f1ece2;
+      --ink-2: #cabfad;
+      --ink-muted: #8c8072;
+      --line: #37311f;
+      --line-strong: #4a4229;
+
+      --pw: #4fd8c4;
+      --pw-ink: #7ee8d8;
+      --pw-wash: #16332f;
+      --pw-dim: #3a7d72;
+
+      --java: #f0995a;
+      --java-ink: #f5b483;
+      --java-wash: #3d2916;
+
+      --eq-exact: #6bcf8e;
+      --eq-exact-wash: #1c3626;
+      --eq-approx: #e0bb52;
+      --eq-approx-wash: #3a3016;
+      --eq-diff: #b39ae0;
+      --eq-diff-wash: #2c2440;
+
+      --shadow: rgba(0, 0, 0, 0.4);
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #17140f;
+    --surface: #201c16;
+    --surface-2: #27221a;
+    --ink: #f1ece2;
+    --ink-2: #cabfad;
+    --ink-muted: #8c8072;
+    --line: #37311f;
+    --line-strong: #4a4229;
+
+    --pw: #4fd8c4;
+    --pw-ink: #7ee8d8;
+    --pw-wash: #16332f;
+    --pw-dim: #3a7d72;
+
+    --java: #f0995a;
+    --java-ink: #f5b483;
+    --java-wash: #3d2916;
+
+    --eq-exact: #6bcf8e;
+    --eq-exact-wash: #1c3626;
+    --eq-approx: #e0bb52;
+    --eq-approx-wash: #3a3016;
+    --eq-diff: #b39ae0;
+    --eq-diff-wash: #2c2440;
+
+    --shadow: rgba(0, 0, 0, 0.4);
+  }
+  :root[data-theme="light"] {
+    --paper: #f7f5f1;
+    --surface: #ffffff;
+    --surface-2: #efece5;
+    --ink: #1c1a17;
+    --ink-2: #4a453e;
+    --ink-muted: #85796d;
+    --line: #e3ddd2;
+    --line-strong: #cdc4b4;
+    --pw: #0f8a7c;
+    --pw-ink: #0a6b60;
+    --pw-wash: #e2f4f1;
+    --pw-dim: #6ab8ae;
+    --java: #c0631f;
+    --java-ink: #9a4e16;
+    --java-wash: #fbe9d9;
+    --eq-exact: #2f8f4e;
+    --eq-exact-wash: #e3f4e8;
+    --eq-approx: #b8860b;
+    --eq-approx-wash: #faf1da;
+    --eq-diff: #6d4fa8;
+    --eq-diff-wash: #ece5f6;
+    --shadow: rgba(30, 25, 15, 0.08);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+  }
+
+  a { color: var(--pw-ink); }
+  code, .mono { font-family: var(--font-mono); }
+
+  h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; }
+
+  /* ---------- layout ---------- */
+  .shell {
+    display: grid;
+    grid-template-columns: 260px minmax(0, 1fr);
+    max-width: 1240px;
+    margin: 0 auto;
+  }
+  .sidebar {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    height: 100vh;
+    overflow-y: auto;
+    padding: 28px 18px 40px 24px;
+    border-right: 1px solid var(--line);
+  }
+  .sidebar::-webkit-scrollbar { width: 8px; }
+  .sidebar::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 4px; }
+
+  .brand {
+    font-weight: 800;
+    font-size: 15px;
+    letter-spacing: -0.01em;
+    margin-bottom: 2px;
+  }
+  .brand .pw-t { color: var(--pw-ink); }
+  .brand-sub {
+    font-size: 11.5px;
+    color: var(--ink-muted);
+    margin-bottom: 22px;
+  }
+
+  nav.toc { display: flex; flex-direction: column; gap: 1px; }
+  nav.toc a {
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+    color: var(--ink-2);
+    text-decoration: none;
+    font-size: 12.6px;
+    padding: 6px 8px;
+    border-radius: 6px;
+    line-height: 1.35;
+  }
+  nav.toc a:hover { background: var(--surface-2); color: var(--ink); }
+  nav.toc a .num {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--ink-muted);
+    flex-shrink: 0;
+    width: 16px;
+  }
+  nav.toc .cheat-link {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+    font-weight: 700;
+    color: var(--pw-ink);
+  }
+
+  main { padding: 44px clamp(20px, 4vw, 56px) 100px; min-width: 0; }
+
+  .masthead { margin-bottom: 6px; }
+  .masthead h1 {
+    font-size: 34px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin: 0 0 10px;
+  }
+  .masthead p {
+    color: var(--ink-2);
+    font-size: 15px;
+    max-width: 62ch;
+    margin: 0 0 8px;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    margin: 20px 0 44px;
+    padding: 14px 16px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    font-size: 12.5px;
+  }
+  .legend .item { display: flex; align-items: center; gap: 6px; color: var(--ink-2); }
+  .legend .swatch { width: 11px; height: 11px; border-radius: 3px; flex-shrink: 0; }
+  .legend .swatch.pw { background: var(--pw); }
+  .legend .swatch.java { background: var(--java); }
+  .legend .swatch.exact { background: var(--eq-exact); }
+  .legend .swatch.approx { background: var(--eq-approx); }
+  .legend .swatch.diff { background: var(--eq-diff); }
+
+  section.topic {
+    margin-bottom: 56px;
+    scroll-margin-top: 20px;
+  }
+  section.topic > .topic-head {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 4px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--ink);
+  }
+  section.topic > .topic-head .topic-num {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--pw-ink);
+  }
+  section.topic > .topic-head h2 {
+    font-size: 21px;
+    font-weight: 800;
+    margin: 0;
+    letter-spacing: -0.01em;
+  }
+  section.topic > .topic-intro {
+    color: var(--ink-2);
+    font-size: 14px;
+    margin: 12px 0 26px;
+    max-width: 68ch;
+  }
+
+  /* ---------- concept card ---------- */
+  .concept {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 20px 22px 22px;
+    margin-bottom: 18px;
+    box-shadow: 0 1px 2px var(--shadow);
+  }
+  .concept-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .concept-title h3 {
+    font-size: 15.5px;
+    font-weight: 700;
+    margin: 0;
+    font-family: var(--font-mono);
+    color: var(--ink);
+  }
+  .eq-badge {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .eq-badge.exact { color: var(--eq-exact); background: var(--eq-exact-wash); }
+  .eq-badge.approx { color: var(--eq-approx); background: var(--eq-approx-wash); }
+  .eq-badge.diff { color: var(--eq-diff); background: var(--eq-diff-wash); }
+
+  .code-pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  @media (max-width: 720px) {
+    .code-pair { grid-template-columns: 1fr; }
+  }
+  .code-block {
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+  }
+  .code-block .lang-tag {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 7px 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .code-block.pw .lang-tag { background: var(--pw-wash); color: var(--pw-ink); }
+  .code-block.java .lang-tag { background: var(--java-wash); color: var(--java-ink); }
+  .code-block pre {
+    margin: 0;
+    padding: 14px 14px;
+    background: var(--surface-2);
+    overflow-x: auto;
+    font-family: var(--font-mono);
+    font-size: 12.6px;
+    line-height: 1.6;
+    color: var(--ink);
+  }
+  .code-block code { font-family: var(--font-mono); background: none; }
+
+  .kw { color: var(--pw-ink); font-weight: 600; }
+  .code-block.java .kw { color: var(--java-ink); }
+  .str { color: #a35b1f; }
+  :root[data-theme="dark"] .str, @media (prefers-color-scheme: dark) { }
+  .cmt { color: var(--ink-muted); font-style: italic; }
+  .typ { color: var(--eq-diff); }
+
+  .explain-grid {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 8px 14px;
+    font-size: 13.3px;
+  }
+  .explain-grid dt {
+    font-weight: 700;
+    color: var(--ink-2);
+    white-space: nowrap;
+    padding-top: 1px;
+  }
+  .explain-grid dd {
+    margin: 0;
+    color: var(--ink-2);
+  }
+  .explain-grid dd b, .explain-grid dd code { color: var(--ink); }
+  .explain-grid dd code {
+    background: var(--surface-2);
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-size: 12px;
+  }
+
+  .note {
+    margin-top: 14px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 12.8px;
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+  }
+  .note.boilerplate { background: var(--eq-exact-wash); color: var(--ink-2); border: 1px solid color-mix(in srgb, var(--eq-exact) 40%, transparent); }
+  .note.gotcha { background: var(--eq-approx-wash); color: var(--ink-2); border: 1px solid color-mix(in srgb, var(--eq-approx) 40%, transparent); }
+  .note .tag { font-weight: 700; flex-shrink: 0; font-size: 11px; text-transform: uppercase; letter-spacing: 0.03em; }
+  .note.boilerplate .tag { color: var(--eq-exact); }
+  .note.gotcha .tag { color: var(--eq-approx); }
+
+  /* single-block code (no java equivalent, or full example) */
+  .code-solo { margin-bottom: 14px; }
+
+  /* prose block within a topic (async explanation etc) */
+  .prose-block {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--pw);
+    border-radius: 0 10px 10px 0;
+    padding: 16px 20px;
+    margin-bottom: 18px;
+    font-size: 13.6px;
+    color: var(--ink-2);
+  }
+  .prose-block p { margin: 0 0 10px; }
+  .prose-block p:last-child { margin-bottom: 0; }
+  .prose-block strong { color: var(--ink); }
+
+  /* full worked example (POM, fixtures) */
+  .full-example .code-pair { grid-template-columns: 1fr 1fr; }
+  .full-example pre { font-size: 12px; }
+
+  /* ---------- cheat sheet ---------- */
+  #cheatsheet .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface);
+  }
+  table.cheat {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 640px;
+    font-size: 13px;
+  }
+  table.cheat th {
+    text-align: left;
+    font-family: var(--font-display);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--ink-muted);
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--line-strong);
+    background: var(--surface-2);
+  }
+  table.cheat td {
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+    font-family: var(--font-mono);
+    font-size: 12.4px;
+    color: var(--ink-2);
+  }
+  table.cheat td.meaning { font-family: var(--font-body); color: var(--ink-2); font-size: 13px; }
+  table.cheat td.pw-col { color: var(--pw-ink); font-weight: 600; }
+  table.cheat td.java-col { color: var(--java-ink); font-weight: 600; }
+  table.cheat tr:last-child td { border-bottom: none; }
+  table.cheat tr:hover td { background: var(--surface-2); }
+
+  footer.end {
+    margin-top: 60px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+    color: var(--ink-muted);
+    font-size: 12.5px;
+  }
+
+  ::selection { background: var(--pw-wash); color: var(--ink); }
+
+  @media (max-width: 860px) {
+    .shell { grid-template-columns: 1fr; }
+    .sidebar { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--line); }
+  }
+</style>
+
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand"><span class="pw-t">Playwright</span> · TS</div>
+    <div class="brand-sub">for Selenium/Java engineers</div>
+    <nav class="toc">
+      <a href="#t1"><span class="num">01</span>Test structure</a>
+      <a href="#t2"><span class="num">02</span>TypeScript basics</a>
+      <a href="#t3"><span class="num">03</span>Async programming</a>
+      <a href="#t4"><span class="num">04</span>Browser concepts</a>
+      <a href="#t5"><span class="num">05</span>Locators</a>
+      <a href="#t6"><span class="num">06</span>Element actions</a>
+      <a href="#t7"><span class="num">07</span>Assertions &amp; waits</a>
+      <a href="#t8"><span class="num">08</span>Page Object Model</a>
+      <a href="#t9"><span class="num">09</span>Fixtures</a>
+      <a href="#t10"><span class="num">10</span>Test data</a>
+      <a href="#t11"><span class="num">11</span>Loops &amp; conditions</a>
+      <a href="#t12"><span class="num">12</span>Error handling</a>
+      <a href="#t13"><span class="num">13</span>OrangeHRM examples</a>
+      <a href="#cheatsheet" class="cheat-link">★ Cheat sheet</a>
+    </nav>
+  </aside>
+
+  <main>
+    <div class="masthead">
+      <h1>Playwright TypeScript, explained through Selenium Java</h1>
+      <p>You already know how a browser test works — locate, act, assert, wait. This maps every Playwright concept back to the Selenium/Java you already have muscle memory for, so you're translating, not relearning.</p>
+    </div>
+
+    <div class="legend">
+      <span class="item"><span class="swatch pw"></span>Playwright TypeScript</span>
+      <span class="item"><span class="swatch java"></span>Java Selenium</span>
+      <span class="item"><span class="swatch exact"></span>Exactly equivalent</span>
+      <span class="item"><span class="swatch approx"></span>Approximately equivalent</span>
+      <span class="item"><span class="swatch diff"></span>Different concept</span>
+    </div>
+
+    <!-- ============ 1. TEST STRUCTURE ============ -->
+    <section class="topic" id="t1">
+      <div class="topic-head"><span class="topic-num">01</span><h2>Test structure</h2></div>
+      <p class="topic-intro">JUnit/TestNG use annotations on class methods. Playwright uses plain functions passed to <code>test()</code> — no class, no annotations, just a callback.</p>
+
+      <div class="concept">
+        <div class="concept-title"><h3>test()</h3><span class="eq-badge approx">Approximately equivalent</span></div>
+        <div class="code-pair">
+          <div class="code-block pw"><div class="lang-tag">Playwright TS</div><pre><code><span class="kw">import</span> { test, expect } <span class="kw">from</span> <span class="str">'@playwright/test'</span>;
+
+test(<span class="str">'TC-AUTH-001 - valid login redirects to Dashboard'</span>, <span class="kw">async</span> ({ page }) => {
+  <span class="kw">await</span> page.goto(<span class="str">'/auth/login'</span>);
+  <span class="cmt">// ...steps...</span>
+});</code></pre></div>
+          <div class="code-block java"><div class="lang-tag">Java Selenium</div><pre><code><span class="kw">import</span> org.junit.jupiter.api.Test;
+
+<span class="kw">public class</span> LoginTest {
+  <span class="kw">@Test</span>
+  <span class="kw">void</span> validLoginRedirectsToDashboard() {
+    driver.get(<span class="str">"/auth/login"</span>);
+    <span class="cmt">// ...steps...</span>
+  }
+}</code></pre></div>
+        </div>
+        <dl class="explain-grid">
+          <dt>In simple English:</dt><dd><code>test()</code> is a function call: first argument is the test's name (a plain string — no method-naming rules), second argument is the test body itself, written as an <b>arrow function</b>. There's no surrounding class.</dd>
+          <dt>Main difference:</dt><dd>JUnit needs a class + a <code>@Test</code>-annotated method per test. Playwright tests are just function calls in a <code>.spec.ts</code> file — the file itself is the "test class". <code>{ page }</code> is a <b>fixture</b> Playwright hands you automatically (see topic 09) — roughly like <code>WebDriver driver</code> being injected for you instead of you constructing it in <code>@BeforeEach</code>.</dd>
+        </dl>
+      </div>
+
+      <div class="concept">
+        <div class="concept-title"><h3>test.describe()</h3><span class="eq-badge exact">Exactly equivalent</span></div>
+        <div class="code-pair">
+          <div class="code-block pw"><div class="lang-tag">Playwright TS</div><pre><code>test.describe(<span class="str">'Authentication'</span>, () => {
+  test(<span class="str">'TC-AUTH-001 - ...'</span>, <span class="kw">async</span> ({ page }) => { <span class="cmt">/* ... */</span> });
+  test(<span class="str">'TC-AUTH-002 - ...'</span>, <span class="kw">async</span> ({ page }) => { <span class="cmt">/* ... */</span> });
+});</code></pre></div>
+          <div class="code-block java"><div class="lang-tag">Java Selenium</div><pre><code><span class="kw">public class</span> AuthenticationTests {
+  <span class="kw">@Test</span> <span class="kw">void</span> tcAuth001() { <span class="cmt">/* ... */</span> }
+  <span class="kw">@Test</span> <span class="kw">void</span> tcAuth002() { <span class="cmt">/* ... */</span> }
+}</code></pre></div>
+        </div>
+        <dl class="explain-grid">
+          <dt>In simple English:</dt><dd>Groups related tests under one label, shown as a nested block in the test report. Everything inside the <code>{ }</code> braces belongs to that group.</dd>
+          <dt>Main difference:</dt><dd>A JUnit <b>test class</b> is the grouping unit. In Playwright, <code>test.describe()</code> is the grouping unit — you can even nest one inside a single file, which Java can't do without inner classes.</dd>
+        </dl>
+      </div>
+
+      <div class="concept">
+        <div class="concept-title"><h3>test.beforeEach() / test.afterEach()</h3><span class="eq-badge exact">Exactly equivalent</span></div>
+        <div class="code-pair">
+          <div class="code-block pw"><div class="lang-tag">Playwright TS</div><pre><code>test.describe(<span class="str">'PIM - Add Employee'</span>, () => {
+  test.beforeEach(<span class="kw">async</span> ({ loginPage }) => {
+    <span class="kw">await</span> loginPage.goto();
+    <span class="kw">await</span> loginPage.login(<span class="str">'Admin'</span>, <span class="str">'admin123'</span>);
+  });
+
+  test(<span class="str">'TC-PIM-006 - ...'</span>, <span class="kw">async</span> ({ page }) => { <span class="cmt">/* ... */</span> });
+});</code></pre></div>
+          <div class="code-block java"><div class="lang-tag">Java Selenium</div><pre><code><span class="kw">public class</span> AddEmployeeTests {
+  <span class="kw">@BeforeEach</span>
+  <span class="kw">void</span> setUp() {
+    driver.get(<span class="str">"/auth/login"</span>);
+    loginPage.login(<span class="str">"Admin"</span>, <span class="str">"admin123"</span>);
+  }
+
+  <span class="kw">@Test</span> <span class="kw">void</span> tcPim006() { <span class="cmt">/* ... */</span> }
+}</code></pre></div>
+        </div>
+        <dl class="explain-grid">
+          <dt>In simple English:</dt><dd>Code that runs before/after <b>every</b> test in that <code>describe</code> block — identical purpose to JUnit's annotations.</dd>
+          <dt>Main difference:</dt><dd>Scoping. <code>@BeforeEach</code> applies to every <code>@Test</code> in the class. <code>test.beforeEach()</code> only applies to tests inside the same <code>describe()</code> it's written in — so one file can have multiple independent setup blocks for different groups.</dd>
+        </dl>
+        <div class="note boilerplate"><span class="tag">Less boilerplate</span> No <code>driver.quit()</code> needed in <code>afterEach</code> — Playwright's <code>page</code> fixture tears itself (and the browser context) down automatically after every test, pass or fail.</div>
+      </div>
+    </section>
+
+    <!-- ============ 2. TYPESCRIPT BASICS ============ -->
+    <section class="topic" id="t2">
+      <div class="topic-head"><span class="topic-num">02</span><h2>Variables and TypeScript basics</h2></div>
+      <p class="topic-intro">TypeScript is JavaScript with optional type annotations. If you squint, it reads a lot like Java with the type sometimes on the <em>other</em> side of the variable name, and often omitted entirely because TypeScript can infer it.</p>
+
+      <div class="concept">
+        <div class="concept-title"><h3>const / let</h3><span class="eq-badge approx">Approximately equivalent</span></div>
+        <div class="code-pair">
+          <div class="code-block pw"><div class="lang-tag">Playwright TS</div><pre><code><span class="kw">const</span> username = <span class="str">'Admin'</span>;   <span class="cmt">// never reassigned</span>
+<span class="kw">let</span> attempts = <span class="typ">0</span>;         <span class="cmt">// can be reassigned</span>
+attempts = attempts + <span class="typ">1</span>;</code></pre></div>
+          <div class="code-block java"><div class="lang-tag">Java Selenium</div><pre><code><span class="kw">final</span> String username = <span class="str">"Admin"</span>;
+<span class="kw">int</span> attempts = <span class="typ">0</span>;
+attempts = attempts + <span class="typ">1</span>;</code></pre></div>
+        </div>
+        <dl class="explain-grid">
+          <dt>In simple English:</dt><dd><code>const</code> declares a variable you promise not to reassign. <code>let</code> declares one you can reassign. There's no <code>var</code> in modern code — treat it as if it doesn't exist.</dd>
+          <dt>Main difference:</dt><dd><code>const</code> ≈ Java's <code>final</code>, but it's the <b>default</b> mindset in TypeScript — reach for <code>const</code> first, <code>let</code> only when you truly need reassignment. Also: <code>const</code> only locks the <em>variable binding</em>, not the contents — you can still push into a <code>const</code> array.</dd>
+        </dl>
+      </div>
+
+      <div class="concept">
+        <div class="concept-title"><h3>string, number, boolean</h3><span class="eq-badge approx">Approximately equivalent</span></div>
+        <div class="code-pair">
+          <div class="code-block pw"><div class="lang-tag">Playwright TS</div><pre><code><span class="kw">const</span> name: <span class="typ">string</span> = <span class="str">'AIQA_John'</span>;
+<span class="kw">const</span> count: <span class="typ">number</span> = <span class="typ">42</span>;
+<span class="kw">const</span> isActive: <span class="typ">boolean</span> = <span class="kw">true</span>;</code></pre></div>
+          <div class="code-block java"><div class="lang-tag">Java Selenium</div><pre><code>String name = <span class="str">"AIQA_John"</span>;
+<span class="kw">int</span> count = <span class="typ">42</span>;   <span class="cmt">// or double, long...</span>
+<span class="kw">boolean</span> isActive = <span class="kw">true</span>;</code></pre></div>
+        </div>
+        <dl class="explain-grid">
+          <dt>In simple English:</dt><dd>Same three primitive concepts you already know. The type comes <em>after</em> a colon following the variable name (<code>name: string</code>), not before it like Java (<code>String name</code>).</dd>
+          <dt>Main difference:</dt><dd>TypeScript has <b>one</b> numeric type, <code>number</code> (covers what Java splits into <code>int</code>, <code>double</code>, <code>long</code>, etc). Also, annotations are usually <b>optional</b> — TypeScript infers <code>const count = 42</code> is a <code>number</code> without you writing it. You'll mostly type-annotate function parameters and return types, not every local variable.</dd>
+        </dl>
+      </div>
+
+      <div class="concept">
+        <div class="concept-title"><h3>Arrays</h3><span class="eq-badge exact">Exactly equivalent</span></div>
+        <div class="code-pair">
+          <div class="code-block pw"><div class="lang-tag">Playwright TS</div><pre><code><span class="kw">const</span> headers: <span class="typ">string</span>[] = [<span class="str">'Id'</span>, <span class="str">'First Name'</span>, <span class="str">'Last Name'</span>];
+headers.push(<span class="str">'Actions'</span>);
+<span class="kw">const</span> first = headers[<span class="typ">0</span>];</code></pre></div>
+          <div class="code-block java"><div class="lang-tag">Java Selenium</div><pre><code>List&lt;String&gt; headers = <span class="kw">new</span> ArrayList&lt;&gt;(
+    List.of(<span class="str">"Id"</span>, <span class="str">"First Name"</span>, <span class="str">"Last Name"</span>));
+headers.add(<span class="str">"Actions"</span>);
+String first = headers.get(<span class="typ">0</span>);</code></pre></div>
+        </div>
+        <dl class="explain-grid">
+          <dt>In simple English:</dt><dd><code>string[]</code> reads as "array of strings" — same idea as <code>List&lt;String&gt;</code>. <code>.push()</code> adds an item; square-bracket indexing (<code>headers[0]</code>) reads an item directly, no <code>.get()</code> call needed.</dd>
+          <dt>Main difference:</dt><dd>TypeScript arrays behave more like Java's <code>ArrayList</code> (resizable, built-in) than raw arrays (<code>String[]</code>). Indexing uses <code>[]</code> syntax directly instead of <code>.get(i)</code>.</dd>
+        </dl>
+      </div>
+
+      <div class="concept">
+        <div class="concept-title"><h3>Objects</h3><span class="eq-badge approx">Approximately equivalent</span></div>
+        <div class="code-pair">
+          <div class="code-block pw"><div class="lang-tag">Playwright TS</div><pre><code><span class="kw">const</span> credentials = {
+  username: <span class="str">'Admin'</span>,
+  password: <span class="str">'admin123'</span>,
+};
+console.log(credentials.username);</code></pre></div>
+          <div class="code-block java"><div class="lang-tag">Java Selenium</div><pre><code><span class="kw">class</span> Credentials {
+  String username;
+  String password;
+}
+Credentials credentials = <span class="kw">new</span> Credentials();
+credentials.username = <span class="str">"Admin"</span>;</code></pre></div>
+        </div>
+        <dl class="explain-grid">
+          <dt>In simple English:</dt><dd>Curly braces with <code>key: value</code> pairs create an object <b>on the spot</b> — no class definition required first. Access fields with dot notation, same as Java.</dd>
+          <dt>Main difference:</dt><dd>This is the big one: TypeScript objects are usually <b>structural</b>, not class-based. You rarely write a class just to hold data — you write an inline object literal, and TypeScript infers its shape (or you name that shape with a <code>type</code>, shown next).</dd>
+        </dl>
+      </div>
+
+      <div class="concept">
+        <div class="concept-title"><h3>Destructuring</h3><span class="eq-badge diff">Different concept</span></div>
+        <div class="code-pair">
+          <div class="code-block pw"><div class="lang-tag">Playwright TS</div><pre><code><span class="kw">const</span> { firstName, lastName } = uniqueEmployeeName(<span class="str">'PD'</span>);
+<span class="cmt">// same as:</span>
+<span class="kw">const</span> result = uniqueEmployeeName(<span class="str">'PD'</span>);
+<span class="kw">const</span> firstName = result.firstName;
+<span class="kw">const</span> lastName = result.lastName;</code></pre></div>
+          <div class="code-block java"><div class="lang-tag">Java Selenium</div><pre><code><span class="cmt">// no direct equivalent — closest is:</span>
+EmployeeName result = uniqueEmployeeName(<span class="str">"PD"</span>);
+String firstName = result.getFirstName();
+String lastName = result.getLastName();</code></pre></div>
+        </div>
+        <dl class="explain-grid">
+          <dt>In simple English:</dt><dd>Pulls named fields straight out of an object into their own variables, in one line, by matching the field names.</dd>
+          <dt>Main difference:</dt><dd>Java has no syntax for this — you always go through getters one at a time (or, since Java 16, record pattern matching gets partway there). This is a genuinely new tool for you, and you'll see it constantly in Playwright test bodies, e.g. <code>const { page, loginPage } = fixtures</code> style parameter destructuring (see topic 09).</dd>
+        </dl>
+      </div>
+
+      <div class="concept">
+        <div class="concept-title"><h3>Optional parameters: name?: string</h3><span class="eq-badge approx">Approximately equivalent</span></div>
+        <div class="code-pair">
+          <div class="code-block pw"><div class="lang-tag">Playwright TS</div><pre><code><span class="kw">function</span> greet(name<span class="typ">?</span>: <span class="typ">string</span>) {
+  <span class="kw">return</span> <span class="str">`Hello, ${name ?? 'stranger'}`</span>;
+}
+greet();            <span class="cmt">// "Hello, stranger"</span>
+greet(<span class="str">'Admin'</span>);    <span class="cmt">// "Hello, Admin"</span></code></pre></div>
+          <div class="code-block java"><div class="lang-tag">Java Selenium</div><pre><code><span class="cmt">// Java needs overloads:</span>
+String greet() { <span class="kw">return</span> greet(<span class="kw">null</span>); }
+String greet(String name) {
+  <span class="kw">return</span> <span class="str">"Hello, "</span> + (name != <span class="kw">null</span> ? name : <span class="str">"stranger"</span>);
+}</code></pre></div>
+        </div>
+        <dl class="explain-grid">
+          <dt>In simple English:</dt><dd>The <code>?</code> right after a parameter name means "caller may skip this argument entirely." Inside the function, that parameter is either the given value or <code>undefined</code>.</dd>
+          <dt>Main difference:</dt><dd>Java has no optional parameters — you fake them with method overloading (multiple method signatures) or a builder. TypeScript gives you one function signature that flexes.</dd>
+        </dl>
+      </div>
+
+      <div class="concept">
+        <div class="concept-title"><h3>Union types: 'Male' | 'Female'</h3><span class="eq-badge approx">Approximately equivalent</span></div>
+        <div class="code-pair">
+          <div class="code-block pw"><div class="lang-tag">Playwright TS</div><pre><code><span class="kw">async function</span> selectGenderByLabel(gender: <span class="str">'Male'</span> | <span class="str">'Female'</span>) {
+  <span class="kw">if</span> (gender === <span class="str">'Male'</span>) { <span class="cmt">/* ... */</span> }
+}
+<span class="kw">await</span> selectGenderByLabel(<span class="str">'Female'</span>);  <span class="cmt">// OK</span>
+<span class="kw">await</span> selectGenderByLabel(<span class="str">'Other'</span>);   <span class="cmt">// compile error!</span></code></pre></div>
+          <div class="code-block java"><div class="lang-tag">Java Selenium</div><pre><code><span class="kw">enum</span> Gender { MALE, FEMALE }
+
+<span class="kw">void</span> selectGenderByLabel(Gender gender) {
+  <span class="kw">if</span> (gender == Gender.MALE) { <span class="cmt">/* ... */</span> }
+}</code></pre></div>
+        </div>
+        <dl class="explain-grid">
+          <dt>In simple English:</dt><dd>A type that's a fixed menu of exact string values. The compiler rejects any string that isn't one of the listed options — it's a lightweight, throwaway alternative to defining a whole <code>enum</code>.</dd>
+          <dt>Main difference:</dt><dd>Java's closest tool is <code>enum</code>, a separate named type you declare once and reuse. A TypeScript union type is usually written <b>inline</b> right at the parameter, no separate declaration needed — quick to reach for, but less reusable/discoverable than a Java enum unless you name it with <code>type Gender = 'Male' | 'Female'</code>.</dd>
+        </dl>
+      </div>
+    </section>
+
+    <!-- ============ 3. ASYNC ============ -->
+    <section class="topic" id="t3">
+      <div class="topic-head"><span class="topic-num">03</span><h2>Async programming</h2></div>
+
+      <div class="prose-block">
+        <p><strong>Why does Playwright use <code>await</code> everywhere, when Selenium never needed it?</strong></p>
+        <p>Selenium's <code>WebDriver</code> calls are <b>synchronous</b> — <code>driver.findElement(...).click()</code> blocks your Java thread until the click actually happens, full stop. Playwright is built on Node.js, and Node.js browser communication is inherently <b>asynchronous</b> — every command sent to the browser (navigate, click, read text) returns a <code>Promise</code> immediately, and the actual result arrives later. <code>await</code> is how you tell TypeScript "pause this function here until that Promise resolves, then continue" — it makes async code <em>read</em> like synchronous code, even though under the hood it isn't blocking the whole program.</p>
+        <p>Practically: <b>almost every Playwright action returns a Promise, so almost every Playwright call needs <code>await</code> in front of it.</b> Forget one <code>await</code> and your test moves on to the next line before the browser has finished the previous action — a very common beginner bug that looks like a flaky test but is actually a missing keyword.</p>
+      </div>
+
+      <div class="concept">
+        <div class="concept-title"><h3>async / await</h3><span class="eq-badge diff">Different concept</span></div>
+        <div class="code-pair">
+          <div class="code-block pw"><div class="lang-tag">Playwright TS</div><pre><code>test(<span class="str">'login'</span>, <span class="kw">async</span> ({ page }) => {
+  <span class="kw">await</span> page.goto(<span class="str">'/auth/login'</span>);
+  <span class="kw">await</span> page.getByPlaceholder(<span class="str">'Username'</span>).fill(<span class="str">'Admin'</span>);
+  <span class="kw">await</span> page.getByRole(<span class="str">'button'</span>, { name: <span class="str">'Login'</span> }).click();
+});</code></pre></div>
+          <div class="code-block java"><div class="lang-tag">Java Selenium</div><pre><code><span class="kw">@Test</span>
+<span class="kw">void</span> login() {
+  driver.get(<span class="str">"/auth/login"</span>);
+  driver.findElement(By.name(<span class="str">"username"</span>)).sendKeys(<span class="str">"Admin"</span>);
+  driver.findElement(By.id(<span class="str">"loginBtn"</span>)).click();
+  <span class="cmt">// each line already blocks until done — no keyword needed</span>
+}</code></pre></div>
+        </div>
+        <dl class="explain-grid">
+          <dt>In simple English:</dt><dd>Marking a function <code>async</code> lets you use <code>await</code> inside it. <code>await somePromise</code> pauses that function (not the whole program) until the Promise finishes, then hands you its resolved value.</dd>
+          <dt>Main difference:</dt><dd>Java Selenium is naturally synchronous, so there's nothing to "await" — every line already waits for the previous one. In Playwright, you must explicitly opt into that waiting behavior with <code>await</code>, every single time.</dd>
+        </dl>
+      </div>
+
+      <div class="concept">
+        <div class="concept-title"><h3>Promise&lt;void&gt; and Promise&lt;number&gt;</h3><span class="eq-badge diff">Different concept</span></div>
+        <div class="code-pair">
+          <div class="code-block pw"><div class="lang-tag">Playwright TS</div><pre><code><span class="kw">async function</span> deleteEmployeeByName(fullName: <span class="typ">string</span>): Promise&lt;<span class="kw">void</span>&gt; {
+  <span class="kw">await</span> row.locator(<span class="str">'.trash'</span>).click();
+}
+
+<span class="kw">async function</span> getRecordsFoundCount(): Promise&lt;<span class="typ">number</span>&gt; {
+  <span class="kw">const</span> text = <span class="kw">await</span> this.recordsFoundText.textContent();
+  <span class="kw">return</span> parseInt(text, <span class="typ">10</span>);
+}</code></pre></div>
+          <div class="code-block java"><div class="lang-tag">Java Selenium</div><pre><code><span class="kw">void</span> deleteEmployeeByName(String fullName) {
+  driver.findElement(By.cssSelector(<span class="str">".trash"</span>)).click();
+}
+
+<span class="kw">int</span> getRecordsFoundCount() {
+  String text = driver.findElement(By.id(<span class="str">"count"</span>)).getText();
+  <span class="kw">return</span> Integer.parseInt(text);
+}</code></pre></div>
+        </div>
+        <dl class="explain-grid">
+          <dt>In simple English:</dt><dd><code>Promise&lt;T&gt;</code> is the return type of any <code>async</code> function — it means "this function doesn't return a <code>T</code> directly, it returns a <em>promise of a future</em> <code>T</code>." <code>Promise&lt;void&gt;</code> = "will finish eventually, gives back nothing." <code>Promise&lt;number&gt;</code> = "will finish eventually, gives back a number."</dd>
+          <dt>Main difference:</dt><dd>Java has no equivalent return-type wrapper because Java methods return their value immediately (blocking). In TypeScript, any <code>async function</code>'s declared return type is <b>always</b> wrapped in <code>Promise&lt;...&gt;</code> — but the caller, after <code>await</code>-ing it, works with the plain unwrapped value (a <code>number</code>, not a <code>Promise&lt;number&gt;</code>).</dd>
+        </dl>
+        <div class="note gotcha"><span class="tag">Gotcha</span> If you write a helper function that uses <code>await</code> inside it, that function itself <b>must</b> be marked <code>async</code>, and callers must <code>await</code> it too. This "colors" your whole call chain async, top to bottom — there's no calling an async function synchronously and getting the real value back.</div>
+      </div>
+    </section>
+
+    <!-- ============ 4. BROWSER CONCEPTS ============ -->
+    <section class="topic" id="t4">
+      <div class="topic-head"><span class="topic-num">04</span><h2>Browser concepts</h2></div>
+      <p class="topic-intro">Selenium has one object for everything: <code>WebDriver</code>. Playwright splits browser control into three nested layers — this is one of the real structural differences, not just naming.</p>
+
+      <div class="concept">
+        <div class="concept-title"><h3>Browser → BrowserContext → Page</h3><span class="eq-badge diff">Different concept</span></div>
+        <div class="code-pair">
+          <div class="code-block pw"><div class="lang-tag">Playwright TS</div><pre><code><span class="cmt">// Playwright manages this hierarchy for you inside test():</span>
+<span class="cmt">// Browser        — one Chromium process</span>
+<span class="cmt">//  └─ BrowserContext — an isolated "incognito" profile</span>
+<span class="cmt">//      └─ Page        — one tab</span>
+
+test(<span class="str">'...'</span>, <span class="kw">async</span> ({ page }) => {
+  <span class="cmt">// 'page' is already the tab — context/browser are handled for you</span>
+  <span class="kw">await</span> page.goto(<span class="str">'/auth/login'</span>);
+});</code></pre></div>
+          <div class="code-block java"><div class="lang-tag">Java Selenium</div><pre><code><span class="cmt">// Selenium has one flat object for everything:</span>
+WebDriver driver = <span class="kw">new</span> ChromeDriver();
+driver.get(<span class="str">"/auth/login"</span>);
+<span class="cmt">// no separate "context" concept — a new driver = a new</span>
+<span class="cmt">// browser process. Isolated sessions mean a whole new driver.</span></code></pre></div>
+        </div>
+        <dl class="explain-grid">
+          <dt>In simple English:</dt><dd>A <b>Browser</b> is the whole application (Chromium/Firefox/WebKit) running. A <b>BrowserContext</b> is like an incognito window — its own cookies, storage, and session, fully isolated from other contexts, but cheap to create because it reuses the same browser process. A <b>Page</b> is one tab inside a context.</dd>
+          <dt>Main difference:</dt><dd>Selenium's <code>WebDriver</code> conflates all three — a fresh isolated session means spinning up a whole new browser process, which is slow. Playwright can open <b>many isolated contexts</b> in the same browser process (fast), which is exactly why you can test "two different logged-in users" cheaply. The <code>page</code> fixture you receive in every test is a fresh <code>Page</code> inside a fresh <code>BrowserContext</code>, automatically, per test — true isolation without the Selenium cost.</dd>
+        </dl>
+      </div>
+
+      <div class="concept">
+        <div class="concept-title"><h3>page.goto()</h3><span class="eq-badge exact">Exactly equivalent</span></div>
+        <div class="code-pair">
+          <div class="code-block pw"><div class="lang-tag">Playwright TS</div><pre><code><span class="kw">await</span> page.goto(<span class="str">'/web/index.php/auth/login'</span>);</code></pre></div>
+          <div class="code-block java"><div class="lang-tag">Java Selenium</div><pre><code>driver.get(<span class="str">"/web/index.php/auth/login"</span>);</code></pre></div>
+        </div>
+        <dl class="explain-grid">
+          <dt>In simple English:</dt><dd>Navigates the current tab to a URL. Relative paths resolve against the <code>baseURL</code> set in <code>playwright.config.ts</code>.</dd>
+          <dt>Main difference:</dt><dd>Behavior is nearly identical — the real difference is that <code>page.goto()</code> also <b>auto-waits</b> for navigation and initial load events to settle before resolving, roughly like doing a manual <code>WebDriverWait</code> after <code>driver.get()</code> in Selenium, for free.</dd>
+        </dl>
+      </div>
+    </section>
+
+    <!-- ============ 5. LOCATORS ============ -->
+    <section class="topic" id="t5">
+      <div class="topic-head"><span class="topic-num">05</span><h2>Locators</h2></div>
+      <p class="topic-intro">This is the biggest mental shift. Selenium's <code>By</code> finds an element <em>right now</em> and hands you a <code>WebElement</code> snapshot. Playwright's <code>Locator</code> doesn't find anything yet — it's a lazy, re-usable <b>recipe</b> for finding an element, re-run fresh every time you act on it.</p>
+
+      <div class="concept">
+        <div class="concept-title"><h3>Locator vs. By + WebElement</h3><span class="eq-badge diff">Different concept</span></div>
+        <div class="code-pair">
+          <div class="code-block pw"><div class="lang-tag">Playwright TS</div><pre><code><span class="kw">const</span> saveButton = page.getByRole(<span class="str">'button'</span>, { name: <span class="str">'Save'</span> });
+<span class="cmt">// nothing has been searched for yet! saveButton is just a recipe.</span>
+<span class="kw">await</span> saveButton.click();
+<span class="cmt">// NOW it searches the live DOM, waits until actionable, then clicks.</span></code></pre></div>
+          <div class="code-block java"><div class="lang-tag">Java Selenium</div><pre><code>WebElement saveButton = driver.findElement(By.id(<span class="str">"save-btn"</span>));
+<span class="cmt">// the element was located and snapshotted RIGHT NOW.</span>
+saveButton.click();
+<span class="cmt">// if the DOM changed since findElement(), this can throw</span>
+<span class="cmt">// StaleElementReferenceException.</span></code></pre></div>
+        </div>
+        <dl class="explain-grid">
+          <dt>In simple English:</dt><dd>A <code>Locator</code> is just a stored strategy for finding an element — it doesn't touch the page until you call an action (<code>.click()</code>, <code>.fill()</code>) or assertion on it. Every action re-runs the search against the current DOM.</dd>
+          <dt>Main difference:</dt><dd>This is why Playwright locators never go stale. A Selenium <code>WebElement</code> is a reference to one specific DOM node at one moment — if that node gets removed and re-rendered (a common React/Vue pattern), your reference is dead and you get <code>StaleElementReferenceException</code>. A Playwright <code>Locator</code> just re-finds the element fresh every time, so re-renders are a non-issue.</dd>
+        </dl>
+      </div>
+
+      <div class="concept">
+        <div class="concept-title"><h3>getByRole()</h3><span class="eq-badge diff">Different concept</span></div>
+        <div class="code-pair">
+          <div class="code-block pw"><div class="lang-tag">Playwright TS</div><pre><code>page.getByRole(<span class="str">'button'</span>, { name: <span class="str">'Login'</span> });
+page.getByRole(<span class="str">'menuitem'</span>, { name: <span class="str">'Logout'</span> });</code></pre></div>
+          <div class="code-block java"><div class="lang-tag">Java Selenium</div><pre><code><span class="cmt">// no direct equivalent — closest approximation:</span>
+driver.findElement(By.xpath(
+  <span class="str">"//button[normalize-space()='Login']"</span>));</code></pre></div>
+        </div>
+        <dl class="explain-grid">
+          <dt>In simple English:</dt><dd>Finds an element by its <b>accessibility role</b> (button, link, checkbox, menuitem...) plus its visible accessible name — the same information a screen reader uses, not raw HTML structure.</dd>
+          <dt>Main difference:</dt><dd>Selenium has nothing like this — you'd hand-write brittle XPath/CSS matching text content. <code>getByRole</code> is <b>Playwright's recommended default locator</b> because it survives markup refactors (div → button, class renames) as long as the role and label stay the same. It's also how a real user or assistive tech identifies the element.</dd>
+        </dl>
+      </div>
+
+      <div class="concept">
+        <div class="concept-title"><h3>getByLabel() / getByPlaceholder() / getByText()</h3><span class="eq-badge diff">Different concept</span></div>
+        <div class="code-pair">
+          <div class="code-block pw"><div class="lang-tag">Playwright TS</div><pre><code>page.getByPlaceholder(<span class="str">'Username'</span>);
+page.getByLabel(<span class="str">'Employee Name'</span>);
+page.getByText(<span class="str">'Invalid credentials'</span>);</code></pre></div>
+          <div class="code-block java"><div class="lang-tag">Java Selenium</div><pre><code>driver.findElement(By.cssSelector(<span class="str">"input[placeholder='Username']"</span>));
+driver.findElement(By.xpath(<span class="str">"//label[text()='Employee Name']/following::input[1]"</span>));
+driver.findElement(By.xpath(<span class="str">"//*[contains(text(),'Invalid credentials')]"</span>));</code></pre></div>
+        </div>
+        <dl class="explain-grid">
+          <dt>In simple English:</dt><dd>Each targets a different, human-readable attribute: placeholder text, an associated <code>&lt;label&gt;</code>, or visible text content anywhere on the page.</dd>
+          <dt>Main difference:</dt><dd>These express <em>intent</em> directly as a method name instead of encoding it into an XPath string. The Java "equivalent" column is what you'd have to hand-write with <code>By.xpath</code>/<code>By.cssSelector</code> — Playwright ships it as a first-class method.</dd>
+        </dl>
+      </div>
+
+      <div class="concept">
+        <div class="concept-title"><h3>locator() — raw CSS/XPath</h3><span class="eq-badge exact">Exactly equivalent</span></div>
+        <div class="code-pair">
+          <div class="code-block pw"><div class="lang-tag">Playwright TS</div><pre><code>page.locator(<span class="str">'.oxd-input-group'</span>, { hasText: <span class="str">'Employee Id'</span> })
+    .locator(<span class="str">'input'</span>);
+page.locator(<span class="str">"//div[@class='oxd-table']"</span>);  <span class="cmt">// XPath also works</span></code></pre></div>
+          <div class="code-block java"><div class="lang-tag">Java Selenium</div><pre><code>driver.findElement(By.cssSelector(<span class="str">".oxd-input-group input"</span>));
+driver.findElement(By.xpath(<span class="str">"//div[@class='oxd-table']"</span>));</code></pre></div>
+        </div>
+        <dl class="explain-grid">
+          <dt>In simple English:</dt><dd>The escape hatch for raw CSS or XPath, same as <code>By.cssSelector</code>/<code>By.xpath</code>. <code>{ hasText: '...' }</code> is a Playwright-only filter that narrows matches by visible text — no CSS equivalent for that part.</dd>
+          <dt>Main difference:</dt><dd>Functionally the same tool, but Playwright's own style guide treats <code>locator()</code> with raw CSS/XPath as a <b>last resort</b> — reach for <code>getByRole</code>/<code>getByLabel</code> first, since they're more resilient to markup changes.</dd>
+        </dl>
+      </div>
+
+      <div class="concept">
+        <div class="concept-title"><h3>nth() / first()</h3><span class="eq-badge approx">Approximately equivalent</span></div>
+        <div class="code-pair">
+          <div class="code-block pw"><div class="lang-tag">Playwright TS</div><pre><code>page.locator(<span class="str">'.oxd-table-card'</span>).first();
+page.getByRole(<span class="str">'button'</span>, { name: <span class="str">'Save'</span> }).nth(<span class="typ">1</span>);</code></pre></div>
+          <div class="code-block java"><div class="lang-tag">Java Selenium</div><pre><code>List&lt;WebElement&gt; rows = driver.findElements(By.cssSelector(<span class="str">".oxd-table-card"</span>));
+WebElement firstRow = rows.get(<span class="typ">0</span>);
+WebElement secondSaveBtn = driver.findElements(By.xpath(<span class="str">"//button[text()='Save']"</span>)).get(<span class="typ">1</span>);</code></pre></div>
+        </div>
+        <dl class="explain-grid">
+          <dt>In simple English:</dt><dd>When a locator matches multiple elements, <code>.first()</code> and <code>.nth(index)</code> narrow it down to exactly one, by position (0-based, same as Java).</dd>
+          <dt>Main difference:</dt><dd>Same idea as indexing into Selenium's <code>List&lt;WebElement&gt;</code> from <code>findElements()</code> — but <code>.first()</code>/<code>.nth()</code> stay <b>lazy locators</b> themselves (still re-evaluated fresh each time), not a fixed snapshot list.</dd>
+        </dl>
+        <div class="note gotcha"><span class="tag">Gotcha</span> If a Playwright locator matches more than one element and you call <code>.click()</code>/<code>.fill()</code> directly (without <code>.first()</code>/<code>.nth()</code>), Playwright throws a <b>strict mode violation</b> rather than silently acting on the first match like Selenium's <code>findElement()</code> does. This has bitten real tests in this project — e.g. two elements both containing "No Records Found" text.</div>
+      </div>
+    </section>
+
+    <!-- ============ 6. ELEMENT ACTIONS ============ -->
+    <section class="topic" id="t6">
+      <div class="topic-head"><span class="topic-num">06</span><h2>Element actions</h2></div>
+
+      <div class="concept">
+        <div class="concept-title"><h3>fill()</h3><span class="eq-badge approx">Approximately equivalent</span></div>
+        <div class="code-pair">
+          <div class="code-block pw"><div class="lang-tag">Playwright TS</div><pre><code><span class="kw">await</span> page.getByPlaceholder(<span class="str">'Username'</span>).fill(<span class="str">'Admin'</span>);</code></pre></div>
+          <div class="code-block java"><div class="lang-tag">Java Selenium</div><pre><code>WebElement usernameField = driver.findElement(By.name(<span class="str">"username"</span>));
+usernameField.clear();
+usernameField.sendKeys(<span class="str">"Admin"</span>);</code></pre></div>
+        </div>
+        <dl class="explain-grid">
+          <dt>In simple English:</dt><dd>Clears the field and types the given text, in one call.</dd>
+          <dt>Main difference:</dt><dd><code>fill()</code> bundles Selenium's <code>clear()</code> + <code>sendKeys()</code> into one step, and sets the value directly rather than simulating individual keystrokes — faster, but if you specifically need to test keystroke-by-keystroke behavior (an autocomplete debounce, for instance), use <code>pressSequentially()</code> instead.</dd>
+        </dl>
+        <div class="note boilerplate"><span class="tag">Less boilerplate</span> One call instead of two, and it auto-waits for the field to be visible/enabled first — no manual <code>WebDriverWait</code> beforehand.</div>
+      </div>
+
+      <div class="concept">
+        <div class="concept-title"><h3>click()</h3><span class="eq-badge exact">Exactly equivalent</span></div>
+        <div class="code-pair">
+          <div class="code-block pw"><div class="lang-tag">Playwright TS</div><pre><code><span class="kw">await</span> page.getByRole(<span class="str">'button'</span>, { name: <span class="str">'Save'</span> }).click();</code></pre></div>
+          <div class="code-block java"><div class="lang-tag">Java Selenium</div><pre><code>driver.findElement(By.xpath(<span class="str">"//button[text()='Save']"</span>)).click();</code></pre></div>
+        </div>
+        <dl class="explain-grid">
+          <dt>In simple English:</dt><dd>Clicks the element. Same concept, same name.</dd>
+          <dt>Main difference:</dt><dd>Playwright's <code>click()</code> auto-waits for the element to be visible, stable (not animating), and not covered by another element before clicking — Selenium's <code>click()</code> just clicks immediately and throws if something's wrong, which is why Selenium tests lean so heavily on <code>WebDriverWait</code> beforehand.</dd>
+        </dl>
+      </div>
+
+      <div class="concept">
+        <div class="concept-title"><h3>clear()</h3><span class="eq-badge exact">Exactly equivalent</span></div>
+        <div class="code-pair">
+          <div class="code-block pw"><div class="lang-tag">Playwright TS</div><pre><code><span class="kw">await</span> personalDetailsPage.firstNameInput.fill(<span class="str">''</span>);
+<span class="cmt">// fill('') is the idiomatic "clear" — a dedicated .clear() also exists</span></code></pre></div>
+          <div class="code-block java"><div class="lang-tag">Java Selenium</div><pre><code>driver.findElement(By.name(<span class="str">"firstName"</span>)).clear();</code></pre></div>
+        </div>
+        <dl class="explain-grid">
+          <dt>In simple English:</dt><dd>Empties a text field. In practice, most Playwright code reaches for <code>fill('')</code> since it's the same call already used to type text.</dd>
+          <dt>Main difference:</dt><dd>Functionally identical outcome; Playwright just doesn't force you to call a separate method the way Selenium's <code>sendKeys</code> workflow does.</dd>
+        </dl>
+      </div>
+
+      <div class="concept">
+        <div class="concept-title"><h3>check()</h3><span class="eq-badge approx">Approximately equivalent</span></div>
+        <div class="code-pair">
+          <div class="code-block pw"><div class="lang-tag">Playwright TS</div><pre><code><span class="kw">await</span> page.getByRole(<span class="str">'checkbox'</span>, { name: <span class="str">'Remember me'</span> }).check();</code></pre></div>
+          <div class="code-block java"><div class="lang-tag">Java Selenium</div><pre><code>WebElement checkbox = driver.findElement(By.id(<span class="str">"remember"</span>));
+<span class="kw">if</span> (!checkbox.isSelected()) {
+  checkbox.click();
+}</code></pre></div>
+        </div>
+        <dl class="explain-grid">
+          <dt>In simple English:</dt><dd>Ensures a checkbox/radio ends up <b>checked</b> — if it's already checked, does nothing; if not, clicks it.</dd>
+          <dt>Main difference:</dt><dd>Selenium has no idempotent "make sure it's checked" method — you write the <code>isSelected()</code> guard yourself every time. Playwright bakes that logic in (<code>.uncheck()</code> is the mirror image).</dd>
+        </dl>
+        <div class="note gotcha"><span class="tag">Gotcha (from this project)</span> OrangeHRM's Gender radios have a styled <code>&lt;span&gt;</code> overlay that intercepts pointer events on the real <code>&lt;input&gt;</code>. Neither <code>.check()</code> nor a raw <code>.click()</code> on the input works reliably here — the fix was clicking the adjacent text label instead (<code>page.getByText('Male', { exact: true }).click()</code>). Selenium hits the exact same custom-styled-radio problem; the workaround (click the label) is identical in both tools.</div>
+      </div>
+
+      <div class="concept">
+        <div class="concept-title"><h3>selectOption()</h3><span class="eq-badge approx">Approximately equivalent</span></div>
+        <div class="code-pair">
+          <div class="code-block pw"><div class="lang-tag">Playwright TS</div><pre><code><span class="kw">await</span> page.getByLabel(<span class="str">'Nationality'</span>).selectOption(<span class="str">'American'</span>);
+<span class="cmt">// also accepts { label } or { value } or { index }</span></code></pre></div>
+          <div class="code-block java"><div class="lang-tag">Java Selenium</div><pre><code>Select dropdown = <span class="kw">new</span> Select(driver.findElement(By.id(<span class="str">"nationality"</span>)));
+dropdown.selectByVisibleText(<span class="str">"American"</span>);</code></pre></div>
+        </div>
+        <dl class="explain-grid">
+          <dt>In simple English:</dt><dd>Selects an option from a native <code>&lt;select&gt;</code> dropdown, by its visible text (or value/index).</dd>
+          <dt>Main difference:</dt><dd>Selenium needs the separate <code>Select</code> wrapper class around a <code>WebElement</code>. Playwright's <code>selectOption()</code> is just a method directly on the locator — no wrapper class.</dd>
+        </dl>
+        <div class="note gotcha"><span class="tag">Gotcha</span> This only works on native HTML <code>&lt;select&gt;</code> elements. OrangeHRM's custom dropdowns (e.g. the search panel's "Job Title", "Sub Unit") are usually styled <code>&lt;div&gt;</code>-based widgets, not real <code>&lt;select&gt;</code> tags — for those, you click to open the dropdown, then click the option like any other element, in both Selenium and Playwright.</div>
+      </div>
+
+      <div class="concept">
+        <div class="concept-title"><h3>press()</h3><span class="eq-badge approx">Approximately equivalent</span></div>
+        <div class="code-pair">
+          <div class="code-block pw"><div class="lang-tag">Playwright TS</div><pre><code><span class="kw">await</span> personalDetailsPage.firstNameInput.press(<span class="str">'Tab'</span>);
+<span class="kw">await</span> page.keyboard.press(<span class="str">'Enter'</span>);</code></pre></div>
+          <div class="code-block java"><div class="lang-tag">Java Selenium</div><pre><code>element.sendKeys(Keys.TAB);
+<span class="kw">new</span> Actions(driver).sendKeys(Keys.ENTER).perform();</code></pre></div>
+        </div>
+        <dl class="explain-grid">
+          <dt>In simple English:</dt><dd>Sends a single key press to an element (or, via <code>page.keyboard</code>, to whatever currently has focus).</dd>
+          <dt>Main difference:</dt><dd>Roughly matches Selenium's <code>Keys</code> enum through <code>sendKeys()</code>, or the <code>Actions</code> class for page-level key presses. Playwright's key names are plain strings (<code>'Tab'</code>, <code>'Enter'</code>, <code>'Control+A'</code>) instead of a Java enum constant.</dd>
+        </dl>
+      </div>
+
+      <div class="concept">
+        <div class="concept-title"><h3>blur()</h3><span class="eq-badge diff">Different concept</span></div>
+        <div class="code-pair">
+          <div class="code-block pw"><div class="lang-tag">Playwright TS</div><pre><code><span class="kw">await</span> this.firstNameInput.fill(<span class="str">''</span>);
+<span class="kw">await</span> this.firstNameInput.blur();  <span class="cmt">// removes focus, triggers change events</span></code></pre></div>
+          <div class="code-block java"><div class="lang-tag">Java Selenium</div><pre><code><span class="cmt">// no direct method — simulated via JS executor:</span>
+((JavascriptExecutor) driver).executeScript(<span class="str">"arguments[0].blur();"</span>, element);
+<span class="cmt">// or: click somewhere else on the page to move focus away</span></code></pre></div>
+        </div>
+        <dl class="explain-grid">
+          <dt>In simple English:</dt><dd>Removes keyboard focus from the element — which, on many frontend frameworks (Vue, React), is exactly when a field's validation/change logic fires.</dd>
+          <dt>Main difference:</dt><dd>Selenium's WebDriver API has no built-in <code>blur()</code> — you'd drop to a raw JavaScript executor call or click a neutral part of the page. Playwright ships it as a first-class action. This project actually needed it: on the Personal Details page, <code>fill('')</code> alone didn't reliably trigger the framework's validation state before <code>Save</code> was clicked — adding <code>.blur()</code> fixed a real synchronization bug (see the healing report).</dd>
+        </dl>
+      </div>
+    </section>
+
+    <!-- ============ 7. ASSERTIONS & WAITS ============ -->
+    <section class="topic" id="t7">
+      <div class="topic-head"><span class="topic-num">07</span><h2>Assertions and waits</h2></div>
+
+      <div class="prose-block">
+        <p><strong>Playwright's auto-waiting, in plain terms:</strong> every <code>expect(locator).toXyz()</code> assertion doesn't check once and fail — it <b>polls</b> the condition repeatedly (default timeout 5s, configurable) until it's true, or the timeout runs out. So <code>expect(locator).toBeVisible()</code> already <em>is</em> a wait — you never need to wrap it in a separate <code>WebDriverWait</code>.</p>
+        <p>This collapses three separate Selenium concerns — <b>explicit wait</b> (<code>WebDriverWait</code>), <b>wait condition</b> (<code>ExpectedConditions</code>), and <b>assertion</b> (<code>Assert.assertTrue</code>) — into one call.</p>
+      </div>
+
+      <div class="concept">
+        <div class="concept-title"><h3>expect(locator).toBeVisible()</h3><span class="eq-badge approx">Approximately equivalent</span></div>
+        <div class="code-pair">
+          <div class="code-block pw"><div class="lang-tag">Playwright TS</div><pre><code><span class="kw">await</span> expect(page.getByText(<span class="str">'Invalid credentials'</span>)).toBeVisible();</code></pre></div>
+          <div class="code-block java"><div class="lang-tag">Java Selenium</div><pre><code>WebDriverWait wait = <span class="kw">new</span> WebDriverWait(driver, Duration.ofSeconds(<span class="typ">5</span>));
+WebElement el = wait.until(ExpectedConditions.visibilityOfElementLocated(
+    By.xpath(<span class="str">"//*[contains(text(),'Invalid credentials')]"</span>)));
+Assert.assertTrue(el.isDisplayed());</code></pre></div>
+        </div>
+        <dl class="explain-grid">
+          <dt>In simple English:</dt><dd>Polls until the element is present <em>and</em> visible, or fails after the timeout with a clear error showing what was expected vs. what happened.</dd>
+          <dt>Main difference:</dt><dd>One line replaces the three-step Selenium dance: construct a <code>WebDriverWait</code>, pick an <code>ExpectedConditions</code> factory method, then separately assert. Note <code>expect(...)</code> assertions in Playwright are themselves <code>async</code> and need <code>await</code>.</dd>
+        </dl>
+        <div class="note boilerplate"><span class="tag">Less boilerplate</span> No separate wait object to construct, no timeout duration to remember per-call (it's configured once globally, overridable per-assertion) — this collapses roughly 4 lines of Selenium into 1.</div>
+      </div>
+
+      <div class="concept">
+        <div class="concept-title"><h3>expect(locator).toHaveText() / toHaveValue()</h3><span class="eq-badge approx">Approximately equivalent</span></div>
+        <div class="code-pair">
+          <div class="code-block pw"><div class="lang-tag">Playwright TS</div><pre><code><span class="kw">await</span> expect(personalDetailsPage.licenseExpiryDateInput)
+    .toHaveValue(<span class="str">'2030-01-01'</span>);
+<span class="kw">await</span> expect(page.locator(<span class="str">'h6'</span>)).toHaveText(<span class="str">'Personal Details'</span>);</code></pre></div>
+          <div class="code-block java"><div class="lang-tag">Java Selenium</div><pre><code>wait.until(ExpectedConditions.attributeToBe(dateField, <span class="str">"value"</span>, <span class="str">"2030-01-01"</span>));
+Assert.assertEquals(<span class="str">"2030-01-01"</span>, dateField.getAttribute(<span class="str">"value"</span>));
+
+Assert.assertEquals(<span class="str">"Personal Details"</span>, heading.getText());</code></pre></div>
+        </div>
+        <dl class="explain-grid">
+          <dt>In simple English:</dt><dd><code>toHaveValue()</code> checks a form field's current value (input/textarea/select). <code>toHaveText()</code> checks an element's visible text content. Both poll-and-retry like <code>toBeVisible()</code>.</dd>
+          <dt>Main difference:</dt><dd>Same collapsing of wait+assert into one call. Note the naming split: <code>value</code> = form fields, <code>text</code> = everything else's rendered text — Selenium's <code>getAttribute("value")</code> vs <code>getText()</code> split maps directly onto this.</dd>
+        </dl>
+      </div>
+
+      <div class="concept">
+        <div class="concept-title"><h3>expect(page).toHaveURL()</h3><span class="eq-badge approx">Approximately equivalent</span></div>
+        <div class="code-pair">
+          <div class="code-block pw"><div class="lang-tag">Playwright TS</div><pre><code><span class="kw">await</span> expect(page).toHaveURL(<span class="typ">/\/dashboard\/index/</span>);</code></pre></div>
+          <div class="code-block java"><div class="lang-tag">Java Selenium</div><pre><code>wait.until(ExpectedConditions.urlMatches(<span class="str">".*\\/dashboard\\/index.*"</span>));
+Assert.assertTrue(driver.getCurrentUrl().contains(<span class="str">"/dashboard/index"</span>));</code></pre></div>
+        </div>
+        <dl class="explain-grid">
+          <dt>In simple English:</dt><dd>Polls the current page URL against a regex (or exact string) until it matches. This is how this project confirms navigation succeeded after login, logout, or a redirect.</dd>
+          <dt>Main difference:</dt><dd>Notice the assertion target is <code>page</code> itself here, not a <code>Locator</code> — URL is a property of the whole page/tab, not of an element. TypeScript regex literals (<code>/pattern/</code>) are native syntax, not a string you compile like Java's <code>Pattern.compile()</code>.</dd>
+        </dl>
+      </div>
+
+      <div class="concept">
+        <div class="concept-title"><h3>Assert.assertEquals() / assertTrue()</h3><span class="eq-badge exact">Exactly equivalent</span></div>
+        <div class="code-pair">
+          <div class="code-block pw"><div class="lang-tag">Playwright TS</div><pre><code><span class="cmt">// for plain values (not locators), use expect() the same way:</span>
+<span class="kw">const</span> count = <span class="kw">await</span> employeeListPage.getRecordsFoundCount();
+expect(count).toBe(<span class="typ">1</span>);
+expect(count).toBeGreaterThanOrEqual(<span class="typ">0</span>);</code></pre></div>
+          <div class="code-block java"><div class="lang-tag">Java Selenium</div><pre><code><span class="kw">int</span> count = employeeListPage.getRecordsFoundCount();
+Assert.assertEquals(<span class="typ">1</span>, count);
+Assert.assertTrue(count &gt;= <span class="typ">0</span>);</code></pre></div>
+        </div>
+        <dl class="explain-grid">
+          <dt>In simple English:</dt><dd>For a plain already-known value (not something you need to wait on), <code>expect(value).toBe(...)</code> is a synchronous, one-shot assertion — no polling, because there's nothing async left to wait for.</dd>
+          <dt>Main difference:</dt><dd>This is the one truly 1-to-1 mapping in this whole topic: same purpose, same timing (both fail immediately, no retry). The polling behavior only applies to <code>Locator</code>/<code>Page</code> assertions, not plain-value ones.</dd>
+        </dl>
+      </div>
+    </section>
+
+    <!-- ============ 8. PAGE OBJECT MODEL ============ -->
+    <section class="topic" id="t8">
+      <div class="topic-head"><span class="topic-num">08</span><h2>Page Object Model</h2></div>
+      <p class="topic-intro">Same pattern, same intent: encapsulate a page's locators and actions behind a class so tests read like business steps, not raw selectors. The class shape is nearly identical — the differences are all things you've already seen (async, Locator, TS syntax).</p>
+
+      <div class="concept full-example">
+        <div class="concept-title"><h3>LoginPage — full comparison</h3><span class="eq-badge exact">Exactly equivalent</span></div>
+        <div class="code-pair">
+          <div class="code-block pw"><div class="lang-tag">Playwright TS</div><pre><code><span class="kw">import</span> { type Page, type Locator, expect } <span class="kw">from</span> <span class="str">'@playwright/test'</span>;
+
+<span class="kw">export class</span> LoginPage {
+  <span class="kw">readonly</span> page: Page;
+  <span class="kw">readonly</span> usernameInput: Locator;
+  <span class="kw">readonly</span> passwordInput: Locator;
+  <span class="kw">readonly</span> loginButton: Locator;
+
+  <span class="kw">constructor</span>(page: Page) {
+    <span class="kw">this</span>.page = page;
+    <span class="kw">this</span>.usernameInput = page.getByPlaceholder(<span class="str">'Username'</span>);
+    <span class="kw">this</span>.passwordInput = page.getByPlaceholder(<span class="str">'Password'</span>);
+    <span class="kw">this</span>.loginButton = page.getByRole(<span class="str">'button'</span>, { name: <span class="str">'Login'</span> });
+  }
+
+  <span class="kw">async</span> goto() {
+    <span class="kw">await</span> <span class="kw">this</span>.page.goto(<span class="str">'/web/index.php/auth/login'</span>);
+  }
+
+  <span class="kw">async</span> login(username: <span class="typ">string</span>, password: <span class="typ">string</span>) {
+    <span class="kw">await</span> <span class="kw">this</span>.usernameInput.fill(username);
+    <span class="kw">await</span> <span class="kw">this</span>.passwordInput.fill(password);
+    <span class="kw">await</span> <span class="kw">this</span>.loginButton.click();
+  }
+
+  <span class="kw">async</span> expectRedirectedToDashboard() {
+    <span class="kw">await</span> expect(<span class="kw">this</span>.page).toHaveURL(<span class="typ">/\/dashboard\/index/</span>);
+  }
+}
+
+<span class="cmt">// usage in a test:</span>
+<span class="kw">const</span> loginPage = <span class="kw">new</span> LoginPage(page);
+<span class="kw">await</span> loginPage.goto();
+<span class="kw">await</span> loginPage.login(<span class="str">'Admin'</span>, <span class="str">'admin123'</span>);
+<span class="kw">await</span> loginPage.expectRedirectedToDashboard();</code></pre></div>
+          <div class="code-block java"><div class="lang-tag">Java Selenium</div><pre><code><span class="kw">public class</span> LoginPage {
+  <span class="kw">private final</span> WebDriver driver;
+  <span class="kw">private final</span> By usernameInput = By.name(<span class="str">"username"</span>);
+  <span class="kw">private final</span> By passwordInput = By.name(<span class="str">"password"</span>);
+  <span class="kw">private final</span> By loginButton = By.cssSelector(<span class="str">"button[type='submit']"</span>);
+
+  <span class="kw">public</span> LoginPage(WebDriver driver) {
+    <span class="kw">this</span>.driver = driver;
+  }
+
+  <span class="kw">public void</span> goTo() {
+    driver.get(<span class="str">"/web/index.php/auth/login"</span>);
+  }
+
+  <span class="kw">public void</span> login(String username, String password) {
+    driver.findElement(usernameInput).sendKeys(username);
+    driver.findElement(passwordInput).sendKeys(password);
+    driver.findElement(loginButton).click();
+  }
+
+  <span class="kw">public void</span> expectRedirectedToDashboard() {
+    <span class="kw">new</span> WebDriverWait(driver, Duration.ofSeconds(<span class="typ">5</span>))
+        .until(ExpectedConditions.urlContains(<span class="str">"/dashboard/index"</span>));
+  }
+}
+
+<span class="cmt">// usage in a test:</span>
+LoginPage loginPage = <span class="kw">new</span> LoginPage(driver);
+loginPage.goTo();
+loginPage.login(<span class="str">"Admin"</span>, <span class="str">"admin123"</span>);
+loginPage.expectRedirectedToDashboard();</code></pre></div>
+        </div>
+        <dl class="explain-grid">
+          <dt>In simple English:</dt><dd>A class whose constructor caches locators as fields, and whose methods perform user-facing actions and checks. The test file never touches a raw selector — it calls <code>loginPage.login(...)</code>.</dd>
+          <dt>Main difference:</dt><dd>Structurally identical pattern. Line-by-line: <code>readonly</code> fields ≈ Java's <code>private final</code>; caching a <code>Locator</code> in the constructor is safe (unlike caching a Selenium <code>WebElement</code>, which could go stale) because a Locator is just a recipe, re-run fresh on every use; every method that touches the page becomes <code>async</code> and every call-site needs <code>await</code>.</dd>
+        </dl>
+      </div>
+    </section>
+
+    <!-- ============ 9. FIXTURES ============ -->
+    <section class="topic" id="t9">
+      <div class="topic-head"><span class="topic-num">09</span><h2>Fixtures</h2></div>
+
+      <div class="prose-block">
+        <p><strong>In Java Selenium terms:</strong> a Playwright fixture is a named, reusable, <b>dependency-injected</b> value your test asks for by declaring it as a parameter — a bit like <code>@BeforeEach</code> combined with a dependency-injection container (think Spring's <code>@Autowired</code>, but built into the test framework itself, no extra library).</p>
+        <p>Instead of every test manually constructing a <code>LoginPage</code>, logging in, then constructing an <code>EmployeeListPage</code> in its <code>@BeforeEach</code>, you declare a fixture <b>once</b>, and any test that lists it as a parameter automatically receives a ready-to-use instance — freshly created per test, torn down automatically after.</p>
+      </div>
+
+      <div class="concept full-example">
+        <div class="concept-title"><h3>Custom fixtures — page objects auto-wired</h3><span class="eq-badge diff">Different concept</span></div>
+        <div class="code-pair">
+          <div class="code-block pw"><div class="lang-tag">Playwright TS</div><pre><code><span class="cmt">// fixtures/pages.ts</span>
+<span class="kw">import</span> { test <span class="kw">as</span> base } <span class="kw">from</span> <span class="str">'@playwright/test'</span>;
+<span class="kw">import</span> { LoginPage } <span class="kw">from</span> <span class="str">'../pages/LoginPage'</span>;
+<span class="kw">import</span> { EmployeeListPage } <span class="kw">from</span> <span class="str">'../pages/EmployeeListPage'</span>;
+
+<span class="kw">type</span> Pages = { loginPage: LoginPage; employeeListPage: EmployeeListPage; };
+
+<span class="kw">export const</span> test = base.extend&lt;Pages&gt;({
+  loginPage: <span class="kw">async</span> ({ page }, use) => {
+    <span class="kw">await</span> use(<span class="kw">new</span> LoginPage(page));
+  },
+  employeeListPage: <span class="kw">async</span> ({ page }, use) => {
+    <span class="kw">await</span> use(<span class="kw">new</span> EmployeeListPage(page));
+  },
+});
+
+<span class="cmt">// test file — just ask for it as a parameter:</span>
+test(<span class="str">'TC-PIM-001 - ...'</span>, <span class="kw">async</span> ({ employeeListPage }) => {
+  <span class="kw">await</span> employeeListPage.goto();  <span class="cmt">// already wired to a live 'page'</span>
+});</code></pre></div>
+          <div class="code-block java"><div class="lang-tag">Java Selenium</div><pre><code><span class="cmt">// base test class every test class extends:</span>
+<span class="kw">public class</span> BaseTest {
+  <span class="kw">protected</span> WebDriver driver;
+  <span class="kw">protected</span> LoginPage loginPage;
+  <span class="kw">protected</span> EmployeeListPage employeeListPage;
+
+  <span class="kw">@BeforeEach</span>
+  <span class="kw">void</span> setUp() {
+    driver = <span class="kw">new</span> ChromeDriver();
+    loginPage = <span class="kw">new</span> LoginPage(driver);
+    employeeListPage = <span class="kw">new</span> EmployeeListPage(driver);
+  }
+
+  <span class="kw">@AfterEach</span>
+  <span class="kw">void</span> tearDown() { driver.quit(); }
+}
+
+<span class="cmt">// test class:</span>
+<span class="kw">public class</span> EmployeeListTests <span class="kw">extends</span> BaseTest {
+  <span class="kw">@Test</span> <span class="kw">void</span> tcPim001() {
+    employeeListPage.goTo();
+  }
+}</code></pre></div>
+        </div>
+        <dl class="explain-grid">
+          <dt>In simple English:</dt><dd>Each fixture is defined once as a function that builds the value and hands it to <code>use(...)</code> — Playwright calls that function fresh before every test that requests it, and runs any code <em>after</em> <code>use()</code> as teardown, automatically.</dd>
+          <dt>Main difference:</dt><dd>Java achieves the same reuse via <b>inheritance</b> (a shared <code>BaseTest</code> class) or a DI framework. Playwright achieves it via <b>composition</b> — you declare exactly which fixtures a given test needs by naming them as destructured parameters, and only those get built. No base class, no inheritance chain, and fixtures can depend on <em>each other</em> (notice both fixtures above quietly depend on the built-in <code>page</code> fixture).</dd>
+        </dl>
+        <div class="note boilerplate"><span class="tag">Less boilerplate</span> No <code>driver.quit()</code> to remember, no base class to extend, and picking exactly which fixtures a test needs (instead of inheriting everything from one giant base class) keeps each test's real dependencies visible in its own signature.</div>
+      </div>
+    </section>
+
+    <!-- ============ 10. TEST DATA ============ -->
+    <section class="topic" id="t10">
+      <div class="topic-head"><span class="topic-num">10</span><h2>Test data</h2></div>
+
+      <div class="concept">
+        <div class="concept-title"><h3>Function returning an object</h3><span class="eq-badge approx">Approximately equivalent</span></div>
+        <div class="code-pair">
+          <div class="code-block pw"><div class="lang-tag">Playwright TS</div><pre><code><span class="kw">function</span> uniqueEmployeeName(label = <span class="str">'Employee'</span>): { firstName: <span class="typ">string</span>; lastName: <span class="typ">string</span> } {
+  <span class="kw">const</span> suffix = Date.now().toString(<span class="typ">36</span>);
+  <span class="kw">return</span> {
+    firstName: <span class="str">`AIQA_${suffix}`</span>,
+    lastName: <span class="str">`AIQA_${label}_${suffix}`</span>,
+  };
+}
+
+<span class="kw">const</span> { firstName, lastName } = uniqueEmployeeName(<span class="str">'PD'</span>);</code></pre></div>
+          <div class="code-block java"><div class="lang-tag">Java Selenium</div><pre><code><span class="kw">class</span> EmployeeName {
+  <span class="kw">final</span> String firstName;
+  <span class="kw">final</span> String lastName;
+  EmployeeName(String firstName, String lastName) {
+    <span class="kw">this</span>.firstName = firstName;
+    <span class="kw">this</span>.lastName = lastName;
+  }
+}
+
+EmployeeName uniqueEmployeeName(String label) {
+  String suffix = Long.toString(System.currentTimeMillis(), <span class="typ">36</span>);
+  <span class="kw">return new</span> EmployeeName(<span class="str">"AIQA_" + suffix, "AIQA_" + label + "_" + suffix</span>);
+}
+
+EmployeeName name = uniqueEmployeeName(<span class="str">"PD"</span>);
+String firstName = name.firstName;</code></pre></div>
+        </div>
+        <dl class="explain-grid">
+          <dt>In simple English:</dt><dd>A plain function with a <b>default parameter value</b> (<code>label = 'Employee'</code> — used automatically if the caller omits the argument) that builds and returns an object literal shaped like <code>{ firstName: string; lastName: string }</code>.</dd>
+          <dt>Main difference:</dt><dd>Java needs a whole class (record, POJO, or similar) declared up front just to bundle two strings together and return them. TypeScript lets you describe that shape <b>inline</b>, right in the return type — no separate file, no constructor boilerplate. Java 16+ <code>record</code> narrows this gap considerably if you're using one (<code>record EmployeeName(String firstName, String lastName) {}</code>) — that's the closest modern Java gets.</dd>
+        </dl>
+        <div class="note boilerplate"><span class="tag">Less boilerplate</span> No dedicated data class file needed for a simple return shape — and destructuring (topic 02) unpacks it at the call site in the same line.</div>
+      </div>
+    </section>
+
+    <!-- ============ 11. LOOPS & CONDITIONS ============ -->
+    <section class="topic" id="t11">
+      <div class="topic-head"><span class="topic-num">11</span><h2>Loops and conditions</h2></div>
+
+      <div class="concept">
+        <div class="concept-title"><h3>if / ternary</h3><span class="eq-badge exact">Exactly equivalent</span></div>
+        <div class="code-pair">
+          <div class="code-block pw"><div class="lang-tag">Playwright TS</div><pre><code><span class="kw">if</span> (gender === <span class="str">'Male'</span>) {
+  <span class="kw">await</span> genderMaleLabel.click();
+} <span class="kw">else</span> {
+  <span class="kw">await</span> genderFemaleLabel.click();
+}
+
+<span class="kw">const</span> status = count > <span class="typ">0</span> ? <span class="str">'found'</span> : <span class="str">'empty'</span>;</code></pre></div>
+          <div class="code-block java"><div class="lang-tag">Java Selenium</div><pre><code><span class="kw">if</span> (gender.equals(<span class="str">"Male"</span>)) {
+  genderMaleLabel.click();
+} <span class="kw">else</span> {
+  genderFemaleLabel.click();
+}
+
+String status = count > <span class="typ">0</span> ? <span class="str">"found"</span> : <span class="str">"empty"</span>;</code></pre></div>
+        </div>
+        <dl class="explain-grid">
+          <dt>In simple English:</dt><dd>Identical control flow to Java. One real gotcha: use <code>===</code> (triple equals, "strict equality") not <code>==</code> — TypeScript's <code>==</code> allows sneaky type coercion (<code>0 == '0'</code> is <code>true</code>). Always reach for <code>===</code>.</dd>
+          <dt>Main difference:</dt><dd>String comparison uses <code>===</code> directly (<code>gender === 'Male'</code>) — no <code>.equals()</code> method needed, since <code>===</code> already compares string <em>values</em> correctly in JS/TS, unlike Java's <code>==</code> which compares object references for <code>String</code>.</dd>
+        </dl>
+      </div>
+
+      <div class="concept">
+        <div class="concept-title"><h3>for / for...of</h3><span class="eq-badge approx">Approximately equivalent</span></div>
+        <div class="code-pair">
+          <div class="code-block pw"><div class="lang-tag">Playwright TS</div><pre><code><span class="kw">const</span> headers = [<span class="str">'Id'</span>, <span class="str">'First Name'</span>, <span class="str">'Last Name'</span>];
+<span class="kw">for</span> (<span class="kw">const</span> header <span class="kw">of</span> headers) {
+  <span class="kw">await</span> expect(table.getByText(header)).toBeVisible();
+}
+
+<span class="kw">for</span> (<span class="kw">let</span> i = <span class="typ">0</span>; i < <span class="typ">3</span>; i++) { <span class="cmt">/* classic counting loop */</span> }</code></pre></div>
+          <div class="code-block java"><div class="lang-tag">Java Selenium</div><pre><code>List&lt;String&gt; headers = List.of(<span class="str">"Id"</span>, <span class="str">"First Name"</span>, <span class="str">"Last Name"</span>);
+<span class="kw">for</span> (String header : headers) {
+  Assert.assertTrue(table.findElement(By.xpath(<span class="str">"//*[text()='"</span>+header+<span class="str">"']"</span>)).isDisplayed());
+}
+
+<span class="kw">for</span> (<span class="kw">int</span> i = <span class="typ">0</span>; i < <span class="typ">3</span>; i++) { <span class="cmt">/* classic counting loop */</span> }</code></pre></div>
+        </div>
+        <dl class="explain-grid">
+          <dt>In simple English:</dt><dd><code>for...of</code> is TypeScript's enhanced for-loop — same shape as Java's <code>for (String x : list)</code>, reading each element by value.</dd>
+          <dt>Main difference:</dt><dd>Nearly a direct rename: <code>for (const x of list)</code> ↔ <code>for (String x : list)</code>. (Watch out for <code>for...in</code>, a different TS/JS construct that iterates <em>keys</em>, not values — rarely what you want; always reach for <code>for...of</code> on arrays.)</dd>
+        </dl>
+      </div>
+    </section>
+
+    <!-- ============ 12. ERROR HANDLING ============ -->
+    <section class="topic" id="t12">
+      <div class="topic-head"><span class="topic-num">12</span><h2>Error handling</h2></div>
+
+      <div class="concept">
+        <div class="concept-title"><h3>try / catch</h3><span class="eq-badge exact">Exactly equivalent</span></div>
+        <div class="code-pair">
+          <div class="code-block pw"><div class="lang-tag">Playwright TS</div><pre><code><span class="kw">try</span> {
+  <span class="kw">await</span> suggestion.waitFor({ state: <span class="str">'visible'</span>, timeout: <span class="typ">3000</span> });
+  <span class="kw">await</span> suggestion.click();
+} <span class="kw">catch</span> (error) {
+  <span class="cmt">// no suggestion appeared in time — fall back to free-text search</span>
+}</code></pre></div>
+          <div class="code-block java"><div class="lang-tag">Java Selenium</div><pre><code><span class="kw">try</span> {
+  wait.until(ExpectedConditions.visibilityOf(suggestion));
+  suggestion.click();
+} <span class="kw">catch</span> (TimeoutException e) {
+  <span class="cmt">// no suggestion appeared in time — fall back to free-text search</span>
+}</code></pre></div>
+        </div>
+        <dl class="explain-grid">
+          <dt>In simple English:</dt><dd>Same purpose, same block structure. Since <code>await</code> makes async code read synchronously, a rejected Promise (a thrown async error) is caught by an ordinary <code>try/catch</code> exactly like a Java exception — no special async-only error-handling syntax needed.</dd>
+          <dt>Main difference:</dt><dd>TypeScript's <code>catch (error)</code> doesn't require (or support) typed exception classes the way Java's <code>catch (TimeoutException e)</code> does — <code>error</code> is typed <code>unknown</code> by default, and you narrow its type yourself if you need to inspect it. There's also no <code>finally</code>-vs-<code>try-with-resources</code> distinction to worry about — <code>finally</code> works the same as Java's.</dd>
+        </dl>
+        <div class="note gotcha"><span class="tag">Pattern seen in this project</span> A common Playwright idiom is <code>.catch(() => false)</code> chained directly onto a Promise, to convert "this might throw" into a boolean without a full try/catch block — e.g. <code>await locator.isVisible().catch(() => false)</code>. It's a shorthand, not a different mechanism.</div>
+      </div>
+    </section>
+
+    <!-- ============ 13. ORANGEHRM EXAMPLES ============ -->
+    <section class="topic" id="t13">
+      <div class="topic-head"><span class="topic-num">13</span><h2>Reading your own OrangeHRM code</h2></div>
+      <p class="topic-intro">Five real lines pulled straight from this project's page objects and tests, decoded piece by piece.</p>
+
+      <div class="concept">
+        <div class="concept-title"><h3>await loginPage.login(username, password);</h3></div>
+        <pre class="code-solo"><div class="code-block pw"><div class="lang-tag">from tests/auth.spec.ts</div><pre><code><span class="kw">await</span> loginPage.login(username, password);</code></pre></div></pre>
+        <dl class="explain-grid">
+          <dt>Word by word:</dt><dd><code>await</code> — pause here until this finishes. <code>loginPage</code> — an instance of our Page Object class (topic 08). <code>.login(...)</code> — calling its custom method, which internally fills both fields and clicks Login.</dd>
+          <dt>Selenium equivalent:</dt><dd><code>loginPage.login(username, password);</code> — identical call shape, just without <code>await</code>, since Selenium's call already blocks.</dd>
+        </dl>
+      </div>
+
+      <div class="concept">
+        <div class="concept-title"><h3>await employeeListPage.searchByEmployeeId(id);</h3></div>
+        <pre class="code-solo"><div class="code-block pw"><div class="lang-tag">from pages/EmployeeListPage.ts</div><pre><code><span class="kw">async</span> searchByEmployeeId(id: <span class="typ">string</span>) {
+  <span class="kw">await</span> <span class="kw">this</span>.employeeIdInput.fill(id);
+  <span class="kw">await</span> <span class="kw">this</span>.searchButton.click();
+}</code></pre></div></pre>
+        <dl class="explain-grid">
+          <dt>Word by word:</dt><dd><code>async searchByEmployeeId(id: string)</code> — a method taking one typed string parameter, itself async because it awaits inside. <code>this.employeeIdInput</code> — a <code>Locator</code> field cached in the constructor (topic 08). Two sequential awaited actions: fill, then click.</dd>
+          <dt>Selenium equivalent:</dt><dd><code>driver.findElement(employeeIdInput).sendKeys(id); driver.findElement(searchButton).click();</code> — but note Selenium would typically re-find each element fresh via <code>By</code> locators here too, to avoid staleness, rather than caching <code>WebElement</code>s as fields the way this project caches <code>Locator</code>s safely.</dd>
+        </dl>
+      </div>
+
+      <div class="concept">
+        <div class="concept-title"><h3>await expect(page).toHaveURL(/dashboard/);</h3></div>
+        <pre class="code-solo"><div class="code-block pw"><div class="lang-tag">from pages/LoginPage.ts</div><pre><code><span class="kw">await</span> expect(page).toHaveURL(<span class="typ">/dashboard/</span>);</code></pre></div></pre>
+        <dl class="explain-grid">
+          <dt>Word by word:</dt><dd><code>/dashboard/</code> is a <b>regular expression literal</b> — TypeScript's native regex syntax, delimited by slashes, no <code>Pattern.compile()</code> call needed. This assertion polls the URL until it contains "dashboard" or times out.</dd>
+          <dt>Selenium equivalent:</dt><dd><code>wait.until(ExpectedConditions.urlContains("dashboard"));</code> — same intent, Selenium spells the pattern as a plain substring here since <code>urlContains</code> doesn't take a regex (you'd reach for <code>urlMatches(Pattern)</code> for that).</dd>
+        </dl>
+      </div>
+
+      <div class="concept">
+        <div class="concept-title"><h3>const { firstName, lastName } = uniqueEmployeeName('Employee');</h3></div>
+        <pre class="code-solo"><div class="code-block pw"><div class="lang-tag">from tests/pim-add-employee.spec.ts</div><pre><code><span class="kw">const</span> { firstName, lastName } = uniqueEmployeeName(<span class="str">'Employee'</span>);
+<span class="kw">await</span> addEmployeePage.fillNames(firstName, lastName);</code></pre></div></pre>
+        <dl class="explain-grid">
+          <dt>Word by word:</dt><dd>Calls the test-data helper from topic 10, then <b>destructures</b> (topic 02) its returned object straight into two local variables in the same line — no intermediate "result" variable needed.</dd>
+          <dt>Selenium equivalent:</dt><dd><code>EmployeeName name = uniqueEmployeeName("Employee"); addEmployeePage.fillNames(name.firstName, name.lastName);</code> — Java needs the intermediate variable and getter-style field access; there's no one-line unpacking syntax.</dd>
+        </dl>
+      </div>
+
+      <div class="concept">
+        <div class="concept-title"><h3>await page.getByRole('button', { name: 'Save' }).click();</h3></div>
+        <pre class="code-solo"><div class="code-block pw"><div class="lang-tag">from pages/AddEmployeePage.ts</div><pre><code><span class="kw">this</span>.saveButton = page.getByRole(<span class="str">'button'</span>, { name: <span class="str">'Save'</span> });
+<span class="cmt">// later:</span>
+<span class="kw">await</span> <span class="kw">this</span>.saveButton.click();</code></pre></div></pre>
+        <dl class="explain-grid">
+          <dt>Word by word:</dt><dd><code>getByRole('button', { name: 'Save' })</code> — find the element whose accessibility role is "button" and whose accessible name is exactly "Save" (topic 05). The second argument is an <b>object literal</b> used as named options, a very common TypeScript pattern for optional method arguments.</dd>
+          <dt>Selenium equivalent:</dt><dd><code>driver.findElement(By.xpath("//button[normalize-space()='Save']")).click();</code> — same target, hand-rolled as XPath text-matching instead of a semantic role query.</dd>
+        </dl>
+      </div>
+    </section>
+
+    <!-- ============ CHEAT SHEET ============ -->
+    <section id="cheatsheet">
+      <div class="topic-head" style="margin-bottom:20px"><h2 style="font-size:24px">★ Cheat sheet</h2></div>
+      <div class="table-wrap">
+        <table class="cheat">
+          <thead>
+            <tr><th>Playwright TypeScript</th><th>Java Selenium</th><th>Meaning</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="pw-col">test()</td><td class="java-col">@Test</td><td class="meaning">One test method</td></tr>
+            <tr><td class="pw-col">test.describe()</td><td class="java-col">test class</td><td class="meaning">Group of related tests</td></tr>
+            <tr><td class="pw-col">test.beforeEach()</td><td class="java-col">@BeforeEach</td><td class="meaning">Setup before every test</td></tr>
+            <tr><td class="pw-col">test.afterEach()</td><td class="java-col">@AfterEach</td><td class="meaning">Teardown after every test</td></tr>
+            <tr><td class="pw-col">const</td><td class="java-col">final local variable</td><td class="meaning">Non-reassignable variable</td></tr>
+            <tr><td class="pw-col">let</td><td class="java-col">local variable</td><td class="meaning">Reassignable variable</td></tr>
+            <tr><td class="pw-col">{ a, b } = obj</td><td class="java-col">obj.getA(), obj.getB()</td><td class="meaning">Destructuring — unpack fields in one line</td></tr>
+            <tr><td class="pw-col">name?: string</td><td class="java-col">method overload</td><td class="meaning">Optional parameter</td></tr>
+            <tr><td class="pw-col">'Male' | 'Female'</td><td class="java-col">enum Gender</td><td class="meaning">Fixed set of allowed string values</td></tr>
+            <tr><td class="pw-col">async / await</td><td class="java-col">(nothing — already blocking)</td><td class="meaning">Wait for an async browser command</td></tr>
+            <tr><td class="pw-col">Promise&lt;T&gt;</td><td class="java-col">(nothing — direct return)</td><td class="meaning">"Will eventually produce a T"</td></tr>
+            <tr><td class="pw-col">Browser → Context → Page</td><td class="java-col">WebDriver</td><td class="meaning">Browser process → isolated session → tab</td></tr>
+            <tr><td class="pw-col">page.goto()</td><td class="java-col">driver.get()</td><td class="meaning">Navigate to a URL</td></tr>
+            <tr><td class="pw-col">Locator</td><td class="java-col">By + WebElement</td><td class="meaning">Element reference (lazy vs. immediate)</td></tr>
+            <tr><td class="pw-col">getByRole()</td><td class="java-col">By.xpath (text/role match)</td><td class="meaning">Find by accessible role + name</td></tr>
+            <tr><td class="pw-col">getByLabel() / getByPlaceholder()</td><td class="java-col">By.cssSelector / By.xpath</td><td class="meaning">Find by label or placeholder text</td></tr>
+            <tr><td class="pw-col">getByText()</td><td class="java-col">By.xpath(contains(text()))</td><td class="meaning">Find by visible text</td></tr>
+            <tr><td class="pw-col">locator()</td><td class="java-col">By.cssSelector / By.xpath</td><td class="meaning">Raw CSS/XPath selector</td></tr>
+            <tr><td class="pw-col">.first() / .nth(i)</td><td class="java-col">findElements().get(i)</td><td class="meaning">Pick one match by position</td></tr>
+            <tr><td class="pw-col">fill()</td><td class="java-col">clear() + sendKeys()</td><td class="meaning">Enter text into a field</td></tr>
+            <tr><td class="pw-col">click()</td><td class="java-col">click()</td><td class="meaning">Click an element</td></tr>
+            <tr><td class="pw-col">check()</td><td class="java-col">if (!isSelected()) click()</td><td class="meaning">Ensure checkbox/radio is checked</td></tr>
+            <tr><td class="pw-col">selectOption()</td><td class="java-col">new Select(el).selectByVisibleText()</td><td class="meaning">Pick a dropdown option</td></tr>
+            <tr><td class="pw-col">press()</td><td class="java-col">sendKeys(Keys.X) / Actions</td><td class="meaning">Send a keyboard key</td></tr>
+            <tr><td class="pw-col">blur()</td><td class="java-col">JavascriptExecutor .blur()</td><td class="meaning">Remove focus, trigger field validation</td></tr>
+            <tr><td class="pw-col">expect(locator).toBeVisible()</td><td class="java-col">WebDriverWait + ExpectedConditions + assertTrue()</td><td class="meaning">Wait-and-assert visibility, in one call</td></tr>
+            <tr><td class="pw-col">expect(locator).toHaveText()/toHaveValue()</td><td class="java-col">WebDriverWait + assertEquals(getText()/getAttribute())</td><td class="meaning">Wait-and-assert text or field value</td></tr>
+            <tr><td class="pw-col">expect(page).toHaveURL()</td><td class="java-col">ExpectedConditions.urlMatches() + assertTrue()</td><td class="meaning">Wait-and-assert current URL</td></tr>
+            <tr><td class="pw-col">expect(value).toBe()</td><td class="java-col">Assert.assertEquals()</td><td class="meaning">Plain one-shot value assertion</td></tr>
+            <tr><td class="pw-col">Fixtures (test.extend)</td><td class="java-col">@BeforeEach + DI / base test class</td><td class="meaning">Auto-provided, reusable test dependencies</td></tr>
+            <tr><td class="pw-col">for...of</td><td class="java-col">for (T x : list)</td><td class="meaning">Enhanced for-loop over a collection</td></tr>
+            <tr><td class="pw-col">try / catch</td><td class="java-col">try / catch</td><td class="meaning">Handle a thrown error</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer class="end">Built for the OrangeHRM AI-assisted QA project · Playwright TypeScript reference, mapped from Java Selenium fundamentals.</footer>
+  </main>
+</div>

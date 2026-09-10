@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reusable AI-Assisted UI QA Workflow</title>
+<style>
+:root{--bg:#0b1020;--panel:#121a2e;--panel2:#18223a;--text:#eef3ff;--muted:#aeb8d0;--accent:#7dd3fc;--accent2:#c4b5fd;--good:#86efac;--warn:#facc15;--shadow:0 18px 50px rgba(0,0,0,.28)}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(180deg,#090d19,#0f172a 55%,#0b1020);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.wrap{max-width:1440px;margin:auto;padding:32px}
+.hero{background:linear-gradient(135deg,rgba(125,211,252,.12),rgba(196,181,253,.08));border:1px solid rgba(255,255,255,.1);border-radius:24px;padding:28px;box-shadow:var(--shadow)}
+h1{margin:0 0 10px;font-size:34px;letter-spacing:-.01em}
+.sub{color:var(--muted);font-size:16px;max-width:1050px;line-height:1.65}
+.legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.pill{border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);padding:8px 12px;border-radius:999px;color:#dfe7f8;font-size:13px}
+.section{margin-top:26px}
+.section h2{font-size:20px;margin:0 0 14px}
+
+.architecture{display:grid;grid-template-columns:1fr 70px 1fr 70px 1fr;gap:0;align-items:stretch}
+.lane{background:var(--panel);border:1px solid rgba(255,255,255,.09);border-radius:18px;padding:18px}
+.lane h3{margin:0 0 8px;font-size:17px}
+.lane p{margin:0;color:var(--muted);line-height:1.55;font-size:14px}
+.arrow{display:flex;align-items:center;justify-content:center;font-size:32px;color:var(--accent)}
+
+.pipeline{display:grid;grid-template-columns:repeat(7,minmax(180px,1fr));gap:14px;overflow-x:auto;padding-bottom:8px}
+.stage{min-width:190px;position:relative;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:16px;box-shadow:var(--shadow)}
+.stage:not(:last-child)::after{content:"\2192";position:absolute;right:-13px;top:50%;transform:translate(50%,-50%);color:var(--accent);font-size:26px;z-index:3}
+.num{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:rgba(125,211,252,.14);border:1px solid rgba(125,211,252,.28);color:var(--accent);font-weight:700}
+.stage h3{font-size:15px;margin:12px 0 5px}
+.cmd{font-family:ui-monospace,"IBM Plex Mono",monospace;color:#d8ccff;font-size:12px}
+.stage .desc{color:var(--muted);font-size:12.5px;line-height:1.55;margin-top:10px}
+.io{margin-top:12px;border-top:1px solid rgba(255,255,255,.08);padding-top:10px}
+.io b{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#cbd5e1;margin-bottom:4px}
+.io span{display:block;color:#aeb8d0;font-size:11.5px;line-height:1.45}
+
+.sequence{background:var(--panel);border:1px solid rgba(255,255,255,.09);border-radius:20px;padding:20px;overflow:auto}
+.seq-grid{min-width:1000px;display:grid;grid-template-columns:180px 1fr 1fr 1fr 1fr;border-left:1px solid rgba(255,255,255,.08);border-top:1px solid rgba(255,255,255,.08)}
+.cell{padding:12px 14px;border-right:1px solid rgba(255,255,255,.08);border-bottom:1px solid rgba(255,255,255,.08);min-height:56px;font-size:12.5px;line-height:1.45}
+.head{background:#17223a;font-weight:700}
+.rowlabel{background:#10182a;font-weight:650}
+.ai{background:rgba(125,211,252,.05)}
+.tool{background:rgba(196,181,253,.05)}
+.out{background:rgba(134,239,172,.04)}
+
+.gate{margin-top:18px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.gate-card{background:var(--panel);border:1px solid rgba(255,255,255,.09);border-radius:16px;padding:16px}
+.gate-card h4{margin:0 0 8px;font-size:14px}
+.gate-card p{margin:0;color:var(--muted);font-size:12.5px;line-height:1.5}
+.gate-card code{font-family:ui-monospace,monospace;color:#d8ccff;background:rgba(255,255,255,.06);padding:1px 5px;border-radius:4px}
+
+.classcard{margin-top:18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.ccard{background:var(--panel);border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:14px}
+.ccard .tag{display:inline-block;font-family:ui-monospace,monospace;font-size:11px;padding:2px 8px;border-radius:999px;margin-bottom:8px}
+.ccard .tag.heal{background:rgba(134,239,172,.12);border:1px solid rgba(134,239,172,.35);color:var(--good)}
+.ccard .tag.preserve{background:rgba(250,204,21,.12);border:1px solid rgba(250,204,21,.35);color:var(--warn)}
+.ccard p{margin:0;color:var(--muted);font-size:12.5px;line-height:1.5}
+
+.footer{margin:26px 0 8px;color:var(--muted);font-size:12px;text-align:center}
+
+@media(max-width:900px){
+  .architecture{grid-template-columns:1fr}
+  .arrow{transform:rotate(90deg);height:44px}
+  .gate{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="hero">
+<h1>Reusable AI-Assisted UI QA Workflow</h1>
+<div class="sub">A reusable milestone-based QA solution where the tester explicitly invokes one AI skill at a time. The AI agent reads project inputs from <code style="font-family:ui-monospace,monospace;color:#d8ccff;">config/&lt;Project&gt;.md</code>, uses browser/automation tools only when needed, generates traceable artifacts, stops at every milestone boundary, and waits for tester review before the next stage begins. No project- or module-specific logic is hard-coded into the workflow itself &mdash; only the config file changes between engagements.</div>
+<div class="legend">
+<span class="pill">Tester = control &amp; approval</span><span class="pill">AI Agent = analysis &amp; artifact generation</span><span class="pill">Playwright MCP = live UI exploration/execution</span><span class="pill">Playwright Test = permanent automation</span><span class="pill">Artifacts = traceable milestone outputs</span>
+</div>
+</div>
+
+<div class="section"><h2>1. Reusable Solution Architecture</h2><div class="architecture">
+<div class="lane"><h3>Tester / Project Control</h3><p>Defines &lt;Project&gt; scope and &lt;Module&gt; boundaries in config, sets approvals, test-data rules, credentials strategy, and explicitly invokes the required milestone skill.</p></div>
+<div class="arrow">&rarr;</div>
+<div class="lane"><h3>AI Agent + Reusable Skills</h3><p>Reads the shared policy and milestone inputs, performs the requested QA activity for the configured &lt;Project&gt;, validates outputs, and never infers or auto-starts the next milestone.</p></div>
+<div class="arrow">&rarr;</div>
+<div class="lane"><h3>Tools + Evidence + Outputs</h3><p>Uses Playwright MCP for live UI work, Playwright Test for permanent automation, and produces auditable artifacts, evidence, reports, and traceability for &lt;Project&gt;.</p></div>
+</div></div>
+
+<div class="section"><h2>2. Milestone Flowchart</h2><div class="pipeline">
+<div class="stage"><div class="num">1</div><h3>PRD</h3><div class="cmd">/ui-qa-prd</div><div class="desc">Convert &lt;Project&gt; scope and constraints into testable UI requirements and acceptance criteria for each &lt;Module&gt;.</div><div class="io"><b>Input</b><span>config/&lt;Project&gt;.md</span><b>Output</b><span>artifacts/01-prd/prd.md</span></div></div>
+<div class="stage"><div class="num">2</div><h3>Exploration</h3><div class="cmd">/ui-qa-exploration</div><div class="desc">Use the AI agent with Playwright MCP to inspect live &lt;Module&gt; behavior and capture evidence.</div><div class="io"><b>Input</b><span>Config + approved PRD</span><b>Output</b><span>exploration.md + screenshots</span></div></div>
+<div class="stage"><div class="num">3</div><h3>Test Design</h3><div class="cmd">/ui-qa-test-design</div><div class="desc">Generate traceable test cases and tester-review documentation without executing tests.</div><div class="io"><b>Input</b><span>PRD + exploration</span><b>Output</b><span>test-cases.csv + test-suite-review.md</span></div></div>
+<div class="stage"><div class="num">4</div><h3>UI Execution</h3><div class="cmd">/ui-qa-execution</div><div class="desc">Execute every Valid in Scope case through the live UI using Playwright MCP and record manual/agent-assisted results.</div><div class="io"><b>Gate</b><span>Valid in Scope = Yes</span><b>Output</b><span>execution-results.csv + HTML report + bugs/evidence</span></div></div>
+<div class="stage"><div class="num">5</div><h3>Automation</h3><div class="cmd">/ui-qa-automation</div><div class="desc">Generate permanent Playwright TypeScript automation only for approved candidates and perform the initial run.</div><div class="io"><b>Gate</b><span>Valid = Yes AND Needs Automation = Yes</span><b>Output</b><span>Playwright code + results.json + initial automation report</span></div></div>
+<div class="stage"><div class="num">6</div><h3>Healing</h3><div class="cmd">/ui-qa-healing</div><div class="desc">Classify every failure before changing anything, heal automation-side issues only, preserve product defects, and perform authoritative reruns.</div><div class="io"><b>Input</b><span>Initial automation results</span><b>Output</b><span>healing-report.md + final results/report</span></div></div>
+<div class="stage"><div class="num">7</div><h3>Finalize</h3><div class="cmd">/ui-qa-finalize</div><div class="desc">Validate the complete lifecycle for scope, traceability, counts, evidence, reports, and submission readiness.</div><div class="io"><b>Input</b><span>All approved artifacts</span><b>Output</b><span>qa-summary.md + traceability-report.md + reusable-ui-qa-flow.html</span></div></div>
+</div></div>
+
+<div class="section"><h2>3. AI Agent Sequence Flow</h2><div class="sequence"><div class="seq-grid">
+<div class="cell head">Stage</div><div class="cell head">Tester</div><div class="cell head">AI Agent / Skill</div><div class="cell head">Tool Layer</div><div class="cell head">Artifact / Gate</div>
+
+<div class="cell rowlabel">M1 &mdash; PRD</div><div class="cell">Configure &lt;Project&gt;/&lt;Module&gt; scope and invoke the PRD skill.</div><div class="cell ai">Read shared policy + config, generate testable requirements, validate scope.</div><div class="cell tool">File operations only.</div><div class="cell out">prd.md &rarr; tester review.</div>
+
+<div class="cell rowlabel">M2 &mdash; Exploration</div><div class="cell">Approve the PRD and invoke the exploration skill.</div><div class="cell ai">Plan scoped exploration, distinguish OBSERVED / INFERRED / UNKNOWN.</div><div class="cell tool">Playwright MCP drives live UI and captures screenshots.</div><div class="cell out">exploration.md + evidence &rarr; tester review.</div>
+
+<div class="cell rowlabel">M3 &mdash; Test Design</div><div class="cell">Approve exploration and invoke the test-design skill.</div><div class="cell ai">Create traceable cases, apply scope/automation flags, update review history.</div><div class="cell tool">File generation and structural validation.</div><div class="cell out">test-cases.csv + test-suite-review.md &rarr; tester approval.</div>
+
+<div class="cell rowlabel">M4 &mdash; UI Execution</div><div class="cell">Invoke the execution skill once test design is approved.</div><div class="cell ai">Read the current CSV, execute only in-scope tests, compare expected vs actual, classify each result.</div><div class="cell tool">Playwright MCP performs UI interactions and evidence capture.</div><div class="cell out">execution-results.csv + bugs + manual HTML report.</div>
+
+<div class="cell rowlabel">M5 &mdash; Automation</div><div class="cell">Approve the automation selection and invoke the automation skill.</div><div class="cell ai">Generate Playwright TS/POM only for the automation gate, run --list, execute the initial suite.</div><div class="cell tool">Playwright Test + TypeScript.</div><div class="cell out">results.json + initial automation report.</div>
+
+<div class="cell rowlabel">M6 &mdash; Healing</div><div class="cell">Invoke the healing skill after reviewing the initial automation result.</div><div class="cell ai">Classify every failure first; heal only selector/sync/data/logic issues; preserve product defects.</div><div class="cell tool">Targeted Playwright reruns &rarr; related tests &rarr; full suite.</div><div class="cell out">healing-report.md + final authoritative automation results/report.</div>
+
+<div class="cell rowlabel">M7 &mdash; Finalize</div><div class="cell">Invoke finalization once the lifecycle is complete.</div><div class="cell ai">Cross-check scope, traceability, counts, reports, bugs, evidence, secrets, and freshness.</div><div class="cell tool">Artifact validation only, unless a correction is explicitly approved.</div><div class="cell out">Final QA summary + traceability report + workflow HTML.</div>
+</div></div></div>
+
+<div class="section"><h2>4. Control Gates</h2><div class="gate">
+<div class="gate-card"><h4>Execution Gate</h4><p><code>Valid in Scope = Yes</code><br>Only approved in-scope cases are executed in Milestone 4.</p></div>
+<div class="gate-card"><h4>Automation Gate</h4><p><code>Valid in Scope = Yes AND Needs Automation = Yes</code><br>Only approved automation candidates become permanent Playwright tests.</p></div>
+<div class="gate-card"><h4>Healing Gate</h4><p><strong>Classify before change.</strong><br>Automation-side defects may be healed; a confirmed product defect is preserved and remains a failing regression signal.</p></div>
+</div></div>
+
+<div class="section"><h2>5. Failure Classification at the Healing Gate</h2><div class="classcard">
+<div class="ccard"><span class="tag heal">HEAL</span><p><strong>SELECTOR_DEFECT</strong> &mdash; the locator strategy doesn't match the live DOM.</p></div>
+<div class="ccard"><span class="tag heal">HEAL</span><p><strong>SYNCHRONIZATION_DEFECT</strong> &mdash; the test races the app's own async state.</p></div>
+<div class="ccard"><span class="tag heal">HEAL</span><p><strong>TEST_DATA_DEFECT</strong> &mdash; the test's own data setup is unsound or collides with another case.</p></div>
+<div class="ccard"><span class="tag heal">HEAL</span><p><strong>AUTOMATION_LOGIC_DEFECT</strong> &mdash; the automation code itself has a bug (retry logic, cleanup, assertions).</p></div>
+<div class="ccard"><span class="tag preserve">MITIGATE, DON'T HEAL AWAY</span><p><strong>ENVIRONMENT_DEFECT</strong> &mdash; shared/unstable infrastructure; resilience is added at the automation layer only, never by changing expected behavior.</p></div>
+<div class="ccard"><span class="tag preserve">NEVER HEAL</span><p><strong>PRODUCT_DEFECT</strong> &mdash; the application itself is wrong. The test stays red on purpose until &lt;Project&gt; fixes it.</p></div>
+</div></div>
+
+<div class="footer">Reusable principle: Tester defines and approves &rarr; AI agent assists and generates &rarr; tools execute where appropriate &rarr; outputs are validated &rarr; next milestone requires explicit invocation. Swap <code style="font-family:ui-monospace,monospace;">config/&lt;Project&gt;.md</code> to point this same pipeline at any other application.</div>
+</div>
+</body>
+</html>

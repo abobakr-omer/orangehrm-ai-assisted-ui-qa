@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OrangeHRM UI Testing — Milestone 4 Execution Report</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --bg-alt: #f6f8fa;
+    --text: #1f2328;
+    --text-muted: #57606a;
+    --border: #d0d7de;
+    --pass: #1a7f37;
+    --pass-bg: #dafbe1;
+    --fail: #cf222e;
+    --fail-bg: #ffebe9;
+    --blocked: #9a6700;
+    --blocked-bg: #fff8c5;
+    --review: #8250df;
+    --review-bg: #fbefff;
+    --accent: #0969da;
+    --code-bg: #eef1f4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: var(--bg-alt);
+    color: var(--text);
+    margin: 0;
+    padding: 0;
+    line-height: 1.5;
+  }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 32px 24px 80px; }
+  header.report-header {
+    background: linear-gradient(135deg, #0969da 0%, #218bff 100%);
+    color: #fff;
+    padding: 40px 24px;
+    border-radius: 12px;
+    margin-bottom: 32px;
+  }
+  header.report-header h1 { margin: 0 0 8px; font-size: 1.8rem; }
+  header.report-header .meta-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px 24px;
+    margin-top: 20px;
+    font-size: 0.92rem;
+  }
+  header.report-header .meta-grid div span.label { display:block; opacity: 0.8; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.03em; }
+  section { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 24px; margin-bottom: 24px; }
+  section h2 { margin-top: 0; font-size: 1.25rem; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+  section h3 { font-size: 1.05rem; margin-bottom: 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  table.scroll-wrap-table { display: block; overflow-x: auto; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { background: var(--bg-alt); font-weight: 600; white-space: nowrap; }
+  tr:last-child td { border-bottom: none; }
+  .badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; white-space: nowrap; }
+  .badge.pass { background: var(--pass-bg); color: var(--pass); }
+  .badge.fail { background: var(--fail-bg); color: var(--fail); }
+  .badge.blocked { background: var(--blocked-bg); color: var(--blocked); }
+  .badge.review { background: var(--review-bg); color: var(--review); }
+  .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 14px; margin: 16px 0; }
+  .stat-tile { border: 1px solid var(--border); border-radius: 10px; padding: 16px; text-align: center; background: var(--bg-alt); }
+  .stat-tile .num { font-size: 1.8rem; font-weight: 700; display: block; }
+  .stat-tile .lbl { font-size: 0.78rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.03em; }
+  .stat-tile.pass .num { color: var(--pass); }
+  .stat-tile.fail .num { color: var(--fail); }
+  .stat-tile.review .num { color: var(--review); }
+  .stat-tile.blocked .num { color: var(--blocked); }
+  .bar-wrap { background: var(--code-bg); border-radius: 999px; overflow: hidden; height: 24px; display: flex; margin: 16px 0; }
+  .bar-seg { height: 100%; }
+  .bar-seg.pass { background: var(--pass); }
+  .bar-seg.fail { background: var(--fail); }
+  .bar-seg.review { background: var(--review); }
+  .bar-seg.blocked { background: var(--blocked); }
+  .scope-gate { background: var(--pass-bg); border: 1px solid var(--pass); border-radius: 8px; padding: 14px 18px; margin: 12px 0; }
+  .scope-gate.violation { background: var(--fail-bg); border-color: var(--fail); }
+  code { background: var(--code-bg); padding: 1px 6px; border-radius: 4px; font-size: 0.85em; }
+  .evidence-link { color: var(--accent); text-decoration: none; font-family: monospace; font-size: 0.82rem; }
+  .evidence-link:hover { text-decoration: underline; }
+  ul.tight { margin: 8px 0; padding-left: 20px; }
+  ul.tight li { margin-bottom: 4px; }
+  .bug-card { border: 1px solid var(--fail); border-radius: 10px; padding: 18px; margin-bottom: 18px; background: var(--fail-bg); }
+  .bug-card h3 { margin-top: 0; color: var(--fail); }
+  .bug-card table { background: var(--bg); border-radius: 6px; overflow: hidden; }
+  .review-card { border: 1px solid var(--review); border-radius: 10px; padding: 18px; margin-bottom: 18px; background: var(--review-bg); }
+  .review-card h3 { margin-top: 0; color: var(--review); }
+  .note-box { background: var(--blocked-bg); border: 1px solid var(--blocked); border-radius: 8px; padding: 12px 16px; margin: 12px 0; font-size: 0.9rem; }
+  footer { text-align: center; color: var(--text-muted); font-size: 0.82rem; padding: 24px 0; }
+  .toc { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 0.85rem; margin-bottom: 8px; }
+  .toc a { color: var(--accent); text-decoration: none; }
+  .toc a:hover { text-decoration: underline; }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0d1117;
+      --bg-alt: #161b22;
+      --text: #e6edf3;
+      --text-muted: #8d96a0;
+      --border: #30363d;
+      --pass: #3fb950;
+      --pass-bg: #0d2818;
+      --fail: #f85149;
+      --fail-bg: #2d1214;
+      --blocked: #d29922;
+      --blocked-bg: #2b2111;
+      --review: #a371f7;
+      --review-bg: #251a35;
+      --accent: #58a6ff;
+      --code-bg: #1c2128;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0d1117;
+    --bg-alt: #161b22;
+    --text: #e6edf3;
+    --text-muted: #8d96a0;
+    --border: #30363d;
+    --pass: #3fb950;
+    --pass-bg: #0d2818;
+    --fail: #f85149;
+    --fail-bg: #2d1214;
+    --blocked: #d29922;
+    --blocked-bg: #2b2111;
+    --review: #a371f7;
+    --review-bg: #251a35;
+    --accent: #58a6ff;
+    --code-bg: #1c2128;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="report-header">
+    <h1>OrangeHRM UI Testing — Milestone 4 Execution Report</h1>
+    <div class="meta-grid">
+      <div><span class="label">Project</span>OrangeHRM Demo</div>
+      <div><span class="label">Project URL</span>opensource-demo.orangehrmlive.com</div>
+      <div><span class="label">Testing Type</span>UI Testing Only</div>
+      <div><span class="label">Browser</span>Chromium (Playwright MCP)</div>
+      <div><span class="label">Execution Date</span>2026-09-06</div>
+      <div><span class="label">Selected UI Scope</span>Authentication + PIM</div>
+    </div>
+  </header>
+
+  <div class="toc">
+    <a href="#summary">Execution Summary</a>
+    <a href="#scope-gate">Scope Gate</a>
+    <a href="#results">Detailed Results</a>
+    <a href="#bugs">Bugs</a>
+    <a href="#review">Review Required</a>
+    <a href="#env-issues">Environment Issues</a>
+    <a href="#evidence">Evidence Index</a>
+    <a href="#conclusion">Final Conclusion</a>
+  </div>
+
+  <section id="summary">
+    <h2>1–2. Execution Summary</h2>
+    <div class="summary-grid">
+      <div class="stat-tile"><span class="num">29</span><span class="lbl">Total Designed</span></div>
+      <div class="stat-tile"><span class="num">28</span><span class="lbl">Valid In-Scope</span></div>
+      <div class="stat-tile"><span class="num">28</span><span class="lbl">Executed</span></div>
+      <div class="stat-tile pass"><span class="num">25</span><span class="lbl">Pass</span></div>
+      <div class="stat-tile fail"><span class="num">1</span><span class="lbl">Fail</span></div>
+      <div class="stat-tile blocked"><span class="num">0</span><span class="lbl">Blocked</span></div>
+      <div class="stat-tile review"><span class="num">2</span><span class="lbl">Review Required</span></div>
+      <div class="stat-tile"><span class="num">1</span><span class="lbl">Not Executed (Scope)</span></div>
+    </div>
+    <div class="bar-wrap" title="25 Pass / 1 Fail / 2 Review Required out of 28 executed">
+      <div class="bar-seg pass" style="width: 89.3%"></div>
+      <div class="bar-seg fail" style="width: 3.6%"></div>
+      <div class="bar-seg review" style="width: 7.1%"></div>
+    </div>
+    <p><strong>Pass percentage: 89.3%</strong> (25 of 28 executed cases). Excluding the 2 REVIEW REQUIRED cases (which are deliberate rule-discovery cases, not failures) from the denominator gives 25/26 = <strong>96.2%</strong> of deterministic cases passing.</p>
+    <p>Calculated directly from <code>execution-results.csv</code>: 28 data rows, Execution Status column values counted as PASS=25, FAIL=1, BLOCKED=0, REVIEW REQUIRED=2.</p>
+  </section>
+
+  <section id="scope-gate">
+    <h2>3. Scope Gate Summary</h2>
+    <div class="scope-gate">
+      ✅ Only <code>Valid in Scope = Yes</code> cases were executed (28 of 28 such cases in the reviewed suite).
+    </div>
+    <div class="scope-gate">
+      ✅ The out-of-scope case <strong>TC-PIM-017</strong> (Employee List Delete confirmation dialog) was <strong>NOT executed</strong> and has no row in <code>execution-results.csv</code>, per <code>config/project.md</code> not listing Employee Delete as an in-scope function.
+    </div>
+    <div class="scope-gate">
+      ✅ No Admin, Leave, Recruitment, Performance, Buzz, Time, Dashboard, or API testing was performed. All 28 executed cases are Authentication (12) or PIM (16) module cases only.
+    </div>
+    <p>The <code>Needs Automation</code> column was correctly <strong>not</strong> used as an execution filter — cases with <code>Needs Automation = No</code> (TC-PIM-005, TC-PIM-011, TC-PIM-015, TC-PIM-016) were still executed, per the mandatory execution gate rule.</p>
+  </section>
+
+  <section id="results">
+    <h2>4. Detailed Test Results</h2>
+    <table class="scroll-wrap-table">
+      <thead>
+        <tr>
+          <th>Test Case ID</th>
+          <th>Requirement ID</th>
+          <th>Module</th>
+          <th>Scenario</th>
+          <th>Status</th>
+          <th>Evidence</th>
+          <th>Bug ID</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>TC-AUTH-001</td><td>AUTH-FR-004</td><td>Authentication</td><td>Valid login redirects to Dashboard</td><td><span class="badge pass">PASS</span></td><td><a class="evidence-link" href="../../evidence/screenshots/execution/TC-AUTH-001-pass.png">TC-AUTH-001-pass.png</a></td><td>—</td></tr>
+        <tr><td>TC-AUTH-002</td><td>AUTH-FR-002, BR-002</td><td>Authentication</td><td>Invalid username + invalid password rejected</td><td><span class="badge pass">PASS</span></td><td><a class="evidence-link" href="../../evidence/screenshots/execution/TC-AUTH-002-pass.png">TC-AUTH-002-pass.png</a></td><td>—</td></tr>
+        <tr><td>TC-AUTH-003</td><td>AUTH-FR-002, BR-002</td><td>Authentication</td><td>Valid username + wrong password rejected</td><td><span class="badge pass">PASS</span></td><td>—</td><td>—</td></tr>
+        <tr><td>TC-AUTH-004</td><td>AUTH-FR-002, BR-002</td><td>Authentication</td><td>Unknown username + plausible password rejected</td><td><span class="badge pass">PASS</span></td><td>—</td><td>—</td></tr>
+        <tr><td>TC-AUTH-005</td><td>AUTH-FR-003, NEG-AUTH-001</td><td>Authentication</td><td>Both fields empty → Required on both</td><td><span class="badge pass">PASS</span></td><td><a class="evidence-link" href="../../evidence/screenshots/execution/TC-AUTH-005-pass.png">TC-AUTH-005-pass.png</a></td><td>—</td></tr>
+        <tr><td>TC-AUTH-006</td><td>AUTH-FR-003</td><td>Authentication</td><td>Empty username only → Required under Username</td><td><span class="badge pass">PASS</span></td><td>—</td><td>—</td></tr>
+        <tr><td>TC-AUTH-007</td><td>AUTH-FR-003</td><td>Authentication</td><td>Empty password only → Required under Password</td><td><span class="badge pass">PASS</span></td><td>—</td><td>—</td></tr>
+        <tr><td>TC-AUTH-008</td><td>AUTH-FR-005, AUTH-FR-006</td><td>Authentication</td><td>Forgot Password link navigates to reset request page</td><td><span class="badge pass">PASS</span></td><td>—</td><td>—</td></tr>
+        <tr><td>TC-AUTH-009</td><td>AUTH-FR-006</td><td>Authentication</td><td>Empty username on reset request → Required</td><td><span class="badge pass">PASS</span></td><td>—</td><td>—</td></tr>
+        <tr><td>TC-AUTH-010</td><td>AUTH-FR-006</td><td>Authentication</td><td>Cancel returns to Login with no residual state</td><td><span class="badge pass">PASS</span></td><td>—</td><td>—</td></tr>
+        <tr><td>TC-AUTH-011</td><td>AUTH-FR-007</td><td>Authentication</td><td>Logout ends session, redirects to Login</td><td><span class="badge pass">PASS</span></td><td><a class="evidence-link" href="../../evidence/screenshots/execution/TC-AUTH-011-pass.png">TC-AUTH-011-pass.png</a></td><td>—</td></tr>
+        <tr><td>TC-AUTH-012</td><td>AUTH-FR-007</td><td>Authentication</td><td>Post-logout direct nav to protected URL redirects to Login</td><td><span class="badge pass">PASS</span></td><td><a class="evidence-link" href="../../evidence/screenshots/execution/TC-AUTH-012-pass.png">TC-AUTH-012-pass.png</a></td><td>—</td></tr>
+        <tr><td>TC-PIM-001</td><td>PIM-FR-001, PIM-FR-002</td><td>PIM</td><td>Employee List loads with columns + valid Records Found count</td><td><span class="badge pass">PASS</span></td><td><a class="evidence-link" href="../../evidence/screenshots/execution/TC-PIM-001-pass.png">TC-PIM-001-pass.png</a></td><td>—</td></tr>
+        <tr><td>TC-PIM-002</td><td>PIM-FR-003</td><td>PIM</td><td>Search by known unique AIQA name via autocomplete</td><td><span class="badge pass">PASS</span></td><td><a class="evidence-link" href="../../evidence/screenshots/execution/TC-PIM-002-pass.png">TC-PIM-002-pass.png</a></td><td>—</td></tr>
+        <tr><td>TC-PIM-003</td><td>PIM-FR-003</td><td>PIM</td><td>Search with a zero-match Employee Id</td><td><span class="badge fail">FAIL</span></td><td><a class="evidence-link" href="../../evidence/screenshots/execution/TC-PIM-003-fail.png">TC-PIM-003-fail.png</a></td><td>BUG-PIM-001</td></tr>
+        <tr><td>TC-PIM-004</td><td>PIM-FR-003</td><td>PIM</td><td>Reset clears filters and restores unfiltered list</td><td><span class="badge pass">PASS</span></td><td>—</td><td>—</td></tr>
+        <tr><td>TC-PIM-005</td><td>PIM-FR-003</td><td>PIM</td><td>Default Include filter is "Current Employees Only"</td><td><span class="badge pass">PASS</span></td><td>—</td><td>—</td></tr>
+        <tr><td>TC-PIM-006</td><td>PIM-FR-010, 011, 012</td><td>PIM</td><td>Add Employee with valid unique AIQA data succeeds</td><td><span class="badge pass">PASS</span></td><td><a class="evidence-link" href="../../evidence/screenshots/execution/TC-PIM-006-pass.png">TC-PIM-006-pass.png</a></td><td>—</td></tr>
+        <tr><td>TC-PIM-007</td><td>PIM-FR-012, 013, NEG-PIM-001</td><td>PIM</td><td>Add Employee both First/Last empty → Required</td><td><span class="badge pass">PASS</span></td><td><a class="evidence-link" href="../../evidence/screenshots/execution/TC-PIM-007-pass.png">TC-PIM-007-pass.png</a></td><td>—</td></tr>
+        <tr><td>TC-PIM-008</td><td>PIM-FR-012, 013</td><td>PIM</td><td>Only First Name provided → Required on Last Name</td><td><span class="badge pass">PASS</span></td><td>—</td><td>—</td></tr>
+        <tr><td>TC-PIM-009</td><td>PIM-FR-012, 013</td><td>PIM</td><td>Only Last Name provided → Required on First Name</td><td><span class="badge pass">PASS</span></td><td>—</td><td>—</td></tr>
+        <tr><td>TC-PIM-010</td><td>PIM-FR-010</td><td>PIM</td><td>Only Middle Name filled does not satisfy required fields</td><td><span class="badge pass">PASS</span></td><td>—</td><td>—</td></tr>
+        <tr><td>TC-PIM-011</td><td>PIM-FR-011</td><td>PIM</td><td>Employee Id auto-populates on form load</td><td><span class="badge pass">PASS</span></td><td>—</td><td>—</td></tr>
+        <tr><td>TC-PIM-012</td><td>PIM-FR-018</td><td>PIM</td><td>Edit/save License Expiry Date + Gender persist</td><td><span class="badge pass">PASS</span></td><td><a class="evidence-link" href="../../evidence/screenshots/execution/TC-PIM-012-pass.png">TC-PIM-012-pass.png</a></td><td>—</td></tr>
+        <tr><td>TC-PIM-013</td><td>PIM-FR-018</td><td>PIM</td><td>Clearing First Name on Personal Details blocked by Required</td><td><span class="badge pass">PASS</span></td><td><a class="evidence-link" href="../../evidence/screenshots/execution/TC-PIM-013-pass.png">TC-PIM-013-pass.png</a></td><td>—</td></tr>
+        <tr><td>TC-PIM-014</td><td>PIM-FR-018</td><td>PIM</td><td>Changing Gender saved and persists</td><td><span class="badge pass">PASS</span></td><td><a class="evidence-link" href="../../evidence/screenshots/execution/TC-PIM-014-pass.png">TC-PIM-014-pass.png</a></td><td>—</td></tr>
+        <tr><td>TC-PIM-015</td><td>PIM-FR-018</td><td>PIM</td><td>Malformed date entry in License Expiry Date</td><td><span class="badge review">REVIEW REQUIRED</span></td><td><a class="evidence-link" href="../../evidence/screenshots/execution/TC-PIM-015-review-required.png">TC-PIM-015-review-required.png</a></td><td>—</td></tr>
+        <tr><td>TC-PIM-016</td><td>PIM-FR-011</td><td>PIM</td><td>Duplicate Employee Id on Add Employee</td><td><span class="badge review">REVIEW REQUIRED</span></td><td><a class="evidence-link" href="../../evidence/screenshots/execution/TC-PIM-016-review-required.png">TC-PIM-016-review-required.png</a></td><td>—</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="bugs">
+    <h2>5. Bug Section</h2>
+    <div class="bug-card">
+      <h3>BUG-PIM-001 — Employee List search with a non-numeric Employee Id causes an unhandled API error (HTTP 422)</h3>
+      <table>
+        <tr><th>Related Test Case</th><td>TC-PIM-003</td></tr>
+        <tr><th>Related Requirement</th><td>PIM-FR-003</td></tr>
+        <tr><th>Module</th><td>PIM — Employee List / Employee Search</td></tr>
+        <tr><th>Severity / Priority</th><td>Medium / Medium</td></tr>
+        <tr><th>Steps to Reproduce</th><td>Log in → PIM > Employee List → enter <code>AIQA-NONEXISTENT-999999</code> into Employee Id → click Search.</td></tr>
+        <tr><th>Expected Result</th><td>Results show "(0) Records Found" / "No Records Found"; table shows no rows.</td></tr>
+        <tr><th>Actual Result</th><td>Backend API call returns HTTP 422; table renders empty, but the previous "(98) Records Found" label and stale pagination remain on screen unchanged. No error feedback shown to the user.</td></tr>
+        <tr><th>Reproducibility</th><td>Reproduced twice with the documented alphanumeric test data; confirmed NOT to occur with a purely numeric nonexistent Id (correct "No Records Found" shown), isolating the defect to non-numeric Employee Id input.</td></tr>
+        <tr><th>Evidence</th><td><a class="evidence-link" href="../../evidence/screenshots/execution/TC-PIM-003-fail.png">TC-PIM-003-fail.png</a>, <a class="evidence-link" href="../../evidence/screenshots/execution/TC-PIM-003-fail-numeric-only.png">TC-PIM-003-fail-numeric-only.png</a> (comparison)</td></tr>
+        <tr><th>Status</th><td>New</td></tr>
+      </table>
+      <p style="margin-top:12px;">Full bug report: <code>evidence/bugs/BUG-PIM-001.md</code></p>
+    </div>
+  </section>
+
+  <section id="review">
+    <h2>6. Review Required Section</h2>
+    <div class="review-card">
+      <h3>TC-PIM-015 — Malformed date entry in License Expiry Date</h3>
+      <p><strong>Observed behavior:</strong> Entering <code>99/99/9999</code> and clicking Save produces the inline validation message <em>"Should be a valid date in yyyy-dd-mm format"</em>. Save is blocked; the field is not silently corrupted or sanitized.</p>
+      <p><strong>Why flagged for review:</strong> This test case was intentionally left at <code>Needs Automation = No</code> because the exact product rule was previously unconfirmed (PRD UNKNOWN-005). Execution has now established a clear, deterministic rule.</p>
+      <p><strong>Recommendation:</strong> Tester should confirm this observed message/behavior is the accepted expected result, after which the case can be promoted to <code>Needs Automation = Yes</code> for Milestone 5 automation, since the rule is now repeatable and deterministic.</p>
+    </div>
+    <div class="review-card">
+      <h3>TC-PIM-016 — Duplicate Employee Id on Add Employee</h3>
+      <p><strong>Observed behavior:</strong> Overriding the auto-suggested Employee Id with one already in use (by another AIQA record created in this same run) produces the inline validation message <em>"Employee Id already exists"</em>. Save is blocked; no duplicate record is created; no crash or corruption occurs.</p>
+      <p><strong>Why flagged for review:</strong> This test case was intentionally left at <code>Needs Automation = No</code> because the exact business rule was previously unconfirmed (PRD UNKNOWN-004). Execution has now established a clear, deterministic rule.</p>
+      <p><strong>Recommendation:</strong> Tester should confirm this observed message/behavior is the accepted expected result, after which the case can be promoted to <code>Needs Automation = Yes</code> for Milestone 5 automation.</p>
+    </div>
+  </section>
+
+  <section id="env-issues">
+    <h2>7. Environment / Execution Issues</h2>
+    <ul class="tight">
+      <li><strong>Shared demo instance volatility:</strong> The Employee List record count changed during this session (96 → 98 → 97, matching PRD RISK-001 / ASSUMPTION-002 and prior exploration findings). No test asserted an exact record count for this reason; only relative/state-transition behavior was verified.</li>
+      <li><strong>Console error correlated with BUG-PIM-001:</strong> A browser console error (HTTP 422 on the employees API) was observed during TC-PIM-003 execution and is documented as part of that defect, not as a separate environment issue.</li>
+      <li>No stale Playwright sessions, browser crashes, or other tooling blockers were encountered during this execution run.</li>
+    </ul>
+    <p>No environment issues were mislabeled as product defects, and no product defect was dismissed as an environment issue.</p>
+  </section>
+
+  <section id="evidence">
+    <h2>8. Evidence Index</h2>
+    <table>
+      <thead><tr><th>Screenshot</th><th>Related Test Case ID</th></tr></thead>
+      <tbody>
+        <tr><td><a class="evidence-link" href="../../evidence/screenshots/execution/TC-AUTH-001-pass.png">TC-AUTH-001-pass.png</a></td><td>TC-AUTH-001</td></tr>
+        <tr><td><a class="evidence-link" href="../../evidence/screenshots/execution/TC-AUTH-002-pass.png">TC-AUTH-002-pass.png</a></td><td>TC-AUTH-002</td></tr>
+        <tr><td><a class="evidence-link" href="../../evidence/screenshots/execution/TC-AUTH-005-pass.png">TC-AUTH-005-pass.png</a></td><td>TC-AUTH-005</td></tr>
+        <tr><td><a class="evidence-link" href="../../evidence/screenshots/execution/TC-AUTH-011-pass.png">TC-AUTH-011-pass.png</a></td><td>TC-AUTH-011</td></tr>
+        <tr><td><a class="evidence-link" href="../../evidence/screenshots/execution/TC-AUTH-012-pass.png">TC-AUTH-012-pass.png</a></td><td>TC-AUTH-012</td></tr>
+        <tr><td><a class="evidence-link" href="../../evidence/screenshots/execution/TC-PIM-001-pass.png">TC-PIM-001-pass.png</a></td><td>TC-PIM-001</td></tr>
+        <tr><td><a class="evidence-link" href="../../evidence/screenshots/execution/TC-PIM-002-pass.png">TC-PIM-002-pass.png</a></td><td>TC-PIM-002</td></tr>
+        <tr><td><a class="evidence-link" href="../../evidence/screenshots/execution/TC-PIM-003-fail.png">TC-PIM-003-fail.png</a></td><td>TC-PIM-003 (FAIL, alphanumeric Id)</td></tr>
+        <tr><td><a class="evidence-link" href="../../evidence/screenshots/execution/TC-PIM-003-fail-numeric-only.png">TC-PIM-003-fail-numeric-only.png</a></td><td>TC-PIM-003 (comparison, numeric Id — correct behavior)</td></tr>
+        <tr><td><a class="evidence-link" href="../../evidence/screenshots/execution/TC-PIM-006-pass.png">TC-PIM-006-pass.png</a></td><td>TC-PIM-006</td></tr>
+        <tr><td><a class="evidence-link" href="../../evidence/screenshots/execution/TC-PIM-007-pass.png">TC-PIM-007-pass.png</a></td><td>TC-PIM-007</td></tr>
+        <tr><td><a class="evidence-link" href="../../evidence/screenshots/execution/TC-PIM-012-pass.png">TC-PIM-012-pass.png</a></td><td>TC-PIM-012</td></tr>
+        <tr><td><a class="evidence-link" href="../../evidence/screenshots/execution/TC-PIM-013-pass.png">TC-PIM-013-pass.png</a></td><td>TC-PIM-013</td></tr>
+        <tr><td><a class="evidence-link" href="../../evidence/screenshots/execution/TC-PIM-014-pass.png">TC-PIM-014-pass.png</a></td><td>TC-PIM-014</td></tr>
+        <tr><td><a class="evidence-link" href="../../evidence/screenshots/execution/TC-PIM-015-review-required.png">TC-PIM-015-review-required.png</a></td><td>TC-PIM-015</td></tr>
+        <tr><td><a class="evidence-link" href="../../evidence/screenshots/execution/TC-PIM-016-review-required.png">TC-PIM-016-review-required.png</a></td><td>TC-PIM-016</td></tr>
+      </tbody>
+    </table>
+    <p style="margin-top:12px; color: var(--text-muted); font-size: 0.85rem;">Note: not every PASS case has a dedicated screenshot — per the skill's evidence rules, screenshots were captured for every FAIL/REVIEW REQUIRED case and for important/representative PASS states, rather than for every single execution, to avoid redundant evidence for near-identical equivalence-class variations (e.g. TC-AUTH-003/004 mirror TC-AUTH-002's screen state).</p>
+  </section>
+
+  <section id="conclusion">
+    <h2>9. Final QA Conclusion</h2>
+    <h3>Scope Executed</h3>
+    <p>All 28 valid-in-scope test cases across Authentication (12) and PIM (16) modules were executed using Playwright MCP against the live public demo instance. The single out-of-scope case (TC-PIM-017, Employee Delete confirmation) was correctly excluded from execution per the scope gate.</p>
+    <h3>Result Quality</h3>
+    <p>25 of 28 cases (89.3%) passed outright. 1 case failed with a confirmed, reproducible product defect (BUG-PIM-001). 2 cases were marked REVIEW REQUIRED by design, as they were deliberately used to establish previously-unknown product rules (duplicate Employee Id handling, malformed date handling) rather than to assert a pre-defined expected result — both now have clear, deterministic, evidence-backed observations.</p>
+    <h3>Confirmed Defects</h3>
+    <p>One confirmed product defect: <strong>BUG-PIM-001</strong> — a non-numeric Employee Id search value triggers an unhandled HTTP 422 API error, leaving the UI in a stale, unexplained state instead of a clean "No Records Found" result.</p>
+    <h3>Unresolved Observations</h3>
+    <p>TC-PIM-015 and TC-PIM-016 require tester sign-off to formally lock in their now-observed expected results before Milestone 5 automation is written against them. Both observed behaviors (validation-message rejection, no data corruption) are positive, expected-quality outcomes — not defects.</p>
+    <h3>Risks</h3>
+    <ul class="tight">
+      <li>The shared public demo instance's data volume changes between sessions; all executed assertions were designed to be resilient to this (state-transition and filtered-vs-unfiltered checks rather than exact counts).</li>
+      <li>BUG-PIM-001's root cause (client vs. server validation gap) was not investigated at the code level, consistent with this project's UI-testing-only scope.</li>
+    </ul>
+    <h3>Readiness for Automation Milestone (Milestone 5)</h3>
+    <p>24 of the 28 executed cases were already marked <code>Needs Automation = Yes</code> in the reviewed test suite and are ready for Playwright/TypeScript automation as-is. TC-PIM-005 and TC-PIM-011 remain manual/low-automation-value per the Milestone 3 review. TC-PIM-015 and TC-PIM-016 are recommended for promotion to <code>Needs Automation = Yes</code> once the tester confirms the newly-observed rules documented in this report. TC-PIM-003's underlying scenario (zero-result search) remains automatable once BUG-PIM-001 is fixed or the test's expected result is explicitly updated to assert the current (defective) behavior — tester direction is needed before automating a test that would encode a known bug as "expected."</p>
+  </section>
+
+  <footer>
+    Generated during Milestone 4 — UI Test Execution · reusable-ui-qa skill · 2026-09-06<br>
+    Standalone report — no external dependencies.
+  </footer>
+
+</div>
+</body>
+</html>

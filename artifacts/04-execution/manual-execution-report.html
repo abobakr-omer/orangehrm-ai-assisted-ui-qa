@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OrangeHRM Manual Execution Report</title>
+<style>
+  :root{
+    color-scheme: light;
+    --paper:#F3F5F8; --surface:#FFFFFF; --surface-2:#EAEEF4;
+    --ink:#10151F; --ink-2:#45536B; --ink-muted:#7C8AA0;
+    --line:#DDE3EC; --line-strong:#C6CEDC;
+    --accent:#2A78D6; --accent-ink:#1C5CAB; --accent-wash:#E4EEFA;
+    --good:#0CA30C; --warning:#C98A17; --serious:#D9673C; --critical:#D03B3B;
+    --good-wash:rgba(12,163,12,0.12); --warning-wash:rgba(250,178,25,0.16);
+    --serious-wash:rgba(236,131,90,0.14); --critical-wash:rgba(208,59,59,0.12);
+    --shadow:rgba(16,21,31,0.08);
+    --font-sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    --font-mono:ui-monospace,"SF Mono","Cascadia Code","Roboto Mono",Consolas,"Courier New",monospace;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:where(:not([data-theme="light"])){
+      color-scheme: dark;
+      --paper:#0A0E15; --surface:#111826; --surface-2:#16202F;
+      --ink:#EDF1F7; --ink-2:#B7C2D1; --ink-muted:#8290A6;
+      --line:#232E40; --line-strong:#324058;
+      --accent:#3987E5; --accent-ink:#8FBBEF; --accent-wash:#152A45;
+      --good:#35C24A; --warning:#E3A730; --serious:#E88A5E; --critical:#EA5B5B;
+      --good-wash:rgba(53,194,74,0.16); --warning-wash:rgba(227,167,48,0.16);
+      --serious-wash:rgba(232,138,94,0.16); --critical-wash:rgba(234,91,91,0.18);
+      --shadow:rgba(0,0,0,0.5);
+    }
+  }
+  :root[data-theme="dark"]{
+    color-scheme: dark;
+    --paper:#0A0E15; --surface:#111826; --surface-2:#16202F;
+    --ink:#EDF1F7; --ink-2:#B7C2D1; --ink-muted:#8290A6;
+    --line:#232E40; --line-strong:#324058;
+    --accent:#3987E5; --accent-ink:#8FBBEF; --accent-wash:#152A45;
+    --good:#35C24A; --warning:#E3A730; --serious:#E88A5E; --critical:#EA5B5B;
+    --good-wash:rgba(53,194,74,0.16); --warning-wash:rgba(227,167,48,0.16);
+    --serious-wash:rgba(232,138,94,0.16); --critical-wash:rgba(234,91,91,0.18);
+    --shadow:rgba(0,0,0,0.5);
+  }
+  :root[data-theme="light"]{
+    color-scheme: light;
+    --paper:#F3F5F8; --surface:#FFFFFF; --surface-2:#EAEEF4;
+    --ink:#10151F; --ink-2:#45536B; --ink-muted:#7C8AA0;
+    --line:#DDE3EC; --line-strong:#C6CEDC;
+    --accent:#2A78D6; --accent-ink:#1C5CAB; --accent-wash:#E4EEFA;
+    --good:#0CA30C; --warning:#C98A17; --serious:#D9673C; --critical:#D03B3B;
+    --good-wash:rgba(12,163,12,0.12); --warning-wash:rgba(250,178,25,0.16);
+    --serious-wash:rgba(236,131,90,0.14); --critical-wash:rgba(208,59,59,0.12);
+    --shadow:rgba(16,21,31,0.08);
+  }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  body{ background:var(--paper); color:var(--ink); font-family:var(--font-sans);
+        font-size:14px; line-height:1.5; -webkit-font-smoothing:antialiased; }
+  @media (prefers-reduced-motion: reduce){ *{ animation-duration:.001ms !important; transition-duration:.001ms !important; } }
+  a{ color:var(--accent-ink); }
+  .wrap{ max-width:960px; margin:0 auto; padding:32px 20px 80px; }
+  .dashboard-card{ background:var(--surface); border:1px solid var(--line-strong); border-radius:24px; padding:24px; }
+  code,.mono{ font-family:var(--font-mono); font-size:.92em; }
+  .header{ display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:12px; margin-bottom:24px; }
+  .header-main{ flex:1 1 auto; min-width:280px; }
+  .header h1{ font-size:32px; font-weight:800; margin:0 0 8px; }
+  .header .meta{ color:var(--ink-muted); font-size:13px; }
+  .pill{ display:inline-flex; align-items:center; gap:6px; padding:6px 18px; border-radius:999px; font-size:12px; font-weight:700; letter-spacing:.03em; border:1px solid transparent; }
+  .pill-complete{ background:var(--good-wash); color:var(--good); border-color:var(--good); }
+  .pill-interrupted{ background:var(--critical-wash); color:var(--critical); }
+  .section-num{ font-size:17px; font-weight:700; color:var(--ink); margin:32px 0 14px; text-transform:none; letter-spacing:normal; border-bottom:none; padding-bottom:0; }
+  .summary-layout{ display:flex; align-items:center; gap:36px; flex-wrap:wrap; margin-bottom:28px; }
+  .donut-block{ display:flex; align-items:center; gap:20px; flex-shrink:0; }
+  .stats-block{ flex:1 1 360px; min-width:280px; display:flex; flex-direction:column; gap:14px; }
+  .scard{ text-align:center; }
+  .scard .lbl{ font-size:15px; font-weight:700; color:var(--ink-muted); margin-top:4px; }
+  .scard .val{ font-size:24px; font-weight:700; color:var(--ink); }
+  .scard .val.pass{ color:var(--good); }
+  .scard .val.fail{ color:var(--critical); }
+  .scard .val.blocked{ color:var(--serious); }
+  .scard .val.accent{ color:var(--accent-ink); }
+  .scard-total .lbl{ font-size:17px; margin-top:6px; }
+  .scard-total .val{ font-size:28px; }
+  .summary-cards{ display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:12px; }
+  .donut{ width:280px; height:280px; border-radius:50%; flex-shrink:0; display:flex; align-items:center; justify-content:center; }
+  .donut-hole{ width:190px; height:190px; border-radius:50%; background:var(--paper); display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  .donut-pct{ font-size:34px; font-weight:800; color:var(--ink); }
+  .donut-sub{ font-size:15px; color:var(--ink-muted); }
+  .donut-legend{ display:flex; flex-direction:column; gap:10px; }
+  .litem{ display:flex; align-items:center; gap:8px; font-size:13px; color:var(--ink-2); white-space:nowrap; }
+  .litem .lcount{ margin-left:4px; color:var(--ink-muted); }
+  .swatch{ width:12px; height:12px; border-radius:3px; flex-shrink:0; }
+  .swatch.pass{ background:var(--good); }
+  .swatch.fail{ background:var(--critical); }
+  .swatch.blocked{ background:var(--serious); }
+  h2{ font-size:15px; text-transform:uppercase; letter-spacing:.04em; color:var(--ink-2);
+      border-bottom:1px solid var(--line); padding-bottom:6px; margin:32px 0 12px; }
+  .section-collapse{ margin:0; }
+  .section-collapse > summary{ font-size:15px; text-transform:uppercase; letter-spacing:.04em; color:var(--ink-2);
+      border-bottom:1px solid var(--line); padding-bottom:6px; margin:32px 0 12px; cursor:pointer; }
+  .section-collapse > summary::-webkit-details-marker{ color:var(--ink-muted); }
+  .tc-section > summary{ margin-top:0; }
+  .tc-category{ background:var(--surface); border:1px solid var(--line-strong); border-radius:12px; margin-bottom:10px; }
+  .tc-category > summary{ display:flex; align-items:center; gap:10px; padding:14px 16px; cursor:pointer; list-style:none; }
+  .tc-category > summary::-webkit-details-marker{ display:none; }
+  .cat-icon{ font-size:16px; flex-shrink:0; width:22px; display:inline-flex; align-items:center; justify-content:center; }
+  .cat-name{ font-weight:700; color:var(--ink); flex-shrink:0; }
+  .cat-counts{ display:flex; gap:14px; margin-left:auto; font-size:12px; }
+  .cc{ font-weight:600; }
+  .cc.pass{ color:var(--good); }
+  .cc.fail{ color:var(--critical); }
+  .cc.blocked{ color:var(--serious); }
+  .cat-chev{ display:inline-block; width:9px; flex-shrink:0; color:var(--ink-muted); font-size:10px; transition:transform .15s ease; }
+  .cat-chev::before{ content:'\25B8'; }
+  details.tc-category[open] > summary .cat-chev{ transform:rotate(90deg); }
+  .tc-category-body{ padding:0 16px 16px; }
+  .tc-category.cat-empty{ display:none; }
+  .tc{ background:var(--surface); border:1px solid var(--line-strong); border-left-width:4px; border-radius:12px; padding:16px 18px; margin-bottom:8px; }
+  .tc.PASS{ border-left-color:var(--good); }
+  .tc.FAIL{ border-left-color:var(--critical); }
+  .tc.BLOCKED{ border-left-color:var(--serious); }
+  .tc-head{ display:flex; justify-content:space-between; gap:10px; font-weight:600; }
+  .badge{ font-size:11px; font-weight:700; padding:2px 8px; border-radius:5px; }
+  .badge.PASS{ background:var(--good-wash); color:var(--good); }
+  .badge.FAIL{ background:var(--critical-wash); color:var(--critical); }
+  .badge.BLOCKED{ background:var(--serious-wash); color:var(--serious); }
+  .tc .row{ margin-top:6px; font-size:13px; color:var(--ink-2); overflow-wrap:anywhere; }
+  .tc .row b{ color:var(--ink); }
+  .view-tc-wrap{ margin-top:10px; }
+  .view-tc > summary{ display:block; text-align:right; color:var(--accent-ink); text-decoration:underline; cursor:pointer; font-size:12px; font-weight:600; list-style:none; }
+  .view-tc > summary::-webkit-details-marker{ display:none; }
+  .view-tc-body{ margin-top:8px; padding:14px 16px; background:var(--surface-2); border:1px solid var(--line); border-radius:8px; font-size:13px; }
+  .vtc-h{ font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:var(--ink-muted); margin:12px 0 4px; }
+  .vtc-h:first-child{ margin-top:0; }
+  .vtc-p{ color:var(--ink-2); overflow-wrap:anywhere; }
+  .vtc-steps{ margin:0; padding-left:18px; color:var(--ink-2); }
+  .vtc-steps li{ margin-bottom:4px; overflow-wrap:anywhere; }
+  details.evidence{ margin-top:6px; }
+  details.evidence summary{ cursor:pointer; font-size:12px; color:var(--accent-ink); }
+  details.evidence .ev-body{ margin-top:4px; padding:8px 10px; background:var(--surface-2); border-radius:6px; font-size:12px; overflow-wrap:anywhere; }
+  .finding{ border-radius:12px; padding:10px 12px; margin-bottom:8px; font-size:13px; overflow-wrap:anywhere; }
+  .finding.defect{ background:var(--serious-wash); border:1px solid var(--serious); }
+  .finding.info{ background:var(--accent-wash); border:1px solid var(--accent); }
+  .finding .kind{ font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.03em; }
+  .cleanup{ background:var(--warning-wash); border:1px solid var(--warning); border-radius:12px; padding:12px 14px; }
+  .cleanup ul{ margin:6px 0 0; padding-left:18px; }
+  .cleanup li{ margin-bottom:6px; overflow-wrap:anywhere; }
+  .empty{ color:var(--ink-muted); font-size:13px; font-style:italic; }
+  .meta-card{ margin-top:8px; }
+  .fields{ display:flex; flex-direction:column; gap:4px; margin:4px 0 6px; }
+  .fields.run-meta{ margin-top:10px; padding-top:10px; border-top:1px solid var(--line); }
+  .field-row{ display:flex; flex-wrap:wrap; gap:4px 28px; }
+  .field{ font-size:14px; display:flex; gap:6px; }
+  .field .k{ color:var(--ink-2); font-weight:700; font-size:15px; letter-spacing:normal; text-transform:none; flex-shrink:0; }
+  .field .k::after{ content:':'; }
+  .field .v{ color:var(--ink); }
+  .tc-actions{ display:flex; justify-content:flex-end; gap:8px; margin:32px 0 8px; }
+  .tc-actions button{ padding:7px 12px; border-radius:7px; border:1px solid var(--line-strong); background:var(--surface); color:var(--ink-2); font-size:12px; font-weight:600; cursor:pointer; }
+  .tc-cat-actions{ display:flex; justify-content:flex-end; gap:8px; margin:4px 0 10px; }
+  .tc-cat-actions button{ padding:5px 10px; border-radius:7px; border:1px solid var(--line-strong); background:var(--surface); color:var(--ink-2); font-size:11px; font-weight:600; cursor:pointer; }
+  .tc-cat-actions button:hover{ background:var(--surface-2); }
+  .tc-actions button:hover{ background:var(--surface-2); }
+  .tc-toolbar{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:0 0 14px; position:sticky; top:0; z-index:5; }
+  .tc-toolbar input[type="search"]{ flex:1 1 240px; min-width:180px; padding:7px 10px; border-radius:7px; border:1px solid var(--line-strong); background:var(--surface); color:var(--ink); font-size:13px; }
+  .tc-toolbar select{ padding:7px 10px; border-radius:7px; border:1px solid var(--line-strong); background:var(--surface); color:var(--ink); font-size:13px; }
+  .tc-toolbar button{ padding:7px 12px; border-radius:7px; border:1px solid var(--line-strong); background:var(--surface); color:var(--ink-2); font-size:12px; font-weight:600; cursor:pointer; }
+  .tc-toolbar button:hover{ background:var(--surface-2); }
+  #tcResetFilters{ color:var(--critical); border-color:var(--critical); }
+  #tcResetFilters:hover{ background:var(--critical-wash); }
+  .tc-toolbar .tc-count{ font-size:12px; color:var(--ink-muted); margin-left:auto; white-space:nowrap; }
+  details.tc > summary.tc-head{ cursor:pointer; list-style:none; }
+  details.tc > summary.tc-head::-webkit-details-marker{ display:none; }
+  .tc-head .chev{ display:inline-block; width:9px; flex-shrink:0; color:var(--ink-muted); font-size:10px; transition:transform .15s ease; align-self:center; }
+  .tc-head .chev::before{ content:'\25B8'; }
+  details.tc[open] > summary.tc-head .chev{ transform:rotate(90deg); }
+  details.tc.js-hidden{ display:none; }
+  .tc-no-results{ padding:28px 20px; text-align:center; color:var(--critical); font-size:18px; font-weight:700; background:var(--critical-wash); border:1px solid var(--critical); border-radius:12px; margin-bottom:10px; }
+  .tc-no-results.js-hidden{ display:none; }
+  .tc.SKIPPED{ border-left-color:var(--ink-muted); }
+  .badge.SKIPPED{ background:var(--surface-2); color:var(--ink-muted); }
+  .swatch.skipped{ background:var(--ink-muted); }
+</style>
+</head><body><div class="wrap">
+
+<div class="header"><div class="header-main"><h1>OrangeHRM Manual Execution Report</h1><div class="meta">Milestone 4 &mdash; UI Test Execution (fresh run against the current approved test design)</div></div><span class="pill pill-complete">COMPLETE</span></div>
+
+<div class="meta-card dashboard-card"><div class="fields">
+<div class="field"><span class="k">Project</span><span class="v">OrangeHRM AI-Assisted UI Testing</span></div>
+<div class="field"><span class="k">Scope</span><span class="v">Authentication (Login, Required-Field Validation, Forgot Password, Logout) and PIM (Employee List, Employee Search/Reset, Add Employee, Employee Personal Details) per config/project.md. Admin/Leave/Recruitment/Performance/Buzz/Time/Dashboard/API/Employee-Delete out of scope.</span></div>
+<div class="field-row"><div class="field"><span class="k">Execution Type</span><span class="v">Manual / Agent-Assisted UI Execution (Playwright MCP)</span></div><div class="field"><span class="k">Environment</span><span class="v">OrangeHRM OS 5.9, public demo instance &mdash; https://opensource-demo.orangehrmlive.com/</span></div><div class="field"><span class="k">Browser</span><span class="v">Chromium</span></div></div>
+</div><div class="fields run-meta"><div class="field-row"><div class="field"><span class="k">Started</span><span class="v">2026-09-09 21:02:30 UTC</span></div><div class="field"><span class="k">Ended</span><span class="v">2026-09-09 21:11:46 UTC</span></div><div class="field"><span class="k">Status</span><span class="v">All 28 valid in-scope cases executed; 1 out-of-scope case (TC-PIM-017) correctly not executed</span></div></div></div></div>
+
+<h2 class="section-num">1. Executive Summary</h2>
+<div class="summary-layout"><div class="donut-block"><div class="donut" style="background:conic-gradient(var(--good) 0% 96.4%, var(--critical) 96.4% 100%)"><div class="donut-hole"><div class="donut-pct">96.4%</div><div class="donut-sub">pass rate</div></div></div><div class="donut-legend"><div class="litem"><span class="swatch pass"></span>Passed <span class="lcount">27 / 28</span></div><div class="litem"><span class="swatch fail"></span>Failed <span class="lcount">1 / 28</span></div><div class="litem"><span class="swatch blocked"></span>Blocked <span class="lcount">0 / 28</span></div></div></div>
+<div class="stats-block"><div class="scard scard-total dashboard-card"><div class="val">28</div><div class="lbl">Total Executed Test Cases</div></div><div class="summary-cards"><div class="scard dashboard-card"><div class="val pass">27</div><div class="lbl">Passed</div></div><div class="scard dashboard-card"><div class="val fail">1</div><div class="lbl">Failed</div></div><div class="scard dashboard-card"><div class="val blocked">0</div><div class="lbl">Blocked</div></div></div><div class="scard scard-total dashboard-card"><div class="val">~9m 16s</div><div class="lbl">Execution Duration</div></div></div></div>
+
+<div class="tc-actions"><button type="button" id="tcExpandAll">Expand all</button><button type="button" id="tcCollapseAll">Collapse all</button></div>
+<details class="section-collapse tc-section" open><summary>2. Test Case Results</summary>
+<div class="tc-toolbar dashboard-card"><input type="search" id="tcSearch" placeholder="Search by ID, title, module, bug ID..."><select id="tcStatusFilter"><option value="">All statuses</option><option value="PASS">PASS</option><option value="FAIL">FAIL</option></select><select id="tcCategoryFilter"><option value="">All categories</option><option value="authentication">Authentication</option><option value="pim">PIM</option></select><button type="button" id="tcResetFilters">Reset</button><span id="tcCount" class="tc-count"></span></div>
+<div id="tcNoResults" class="tc-no-results js-hidden">No test cases match your search. Clear the search or filters.</div>
+
+<details class="tc-category" data-cat="authentication" open><summary><span class="cat-icon">&#128272;</span><span class="cat-name">Authentication</span><span class="cat-counts"><span class="cc pass">12 passed</span><span class="cc fail">0 failed</span><span class="cc blocked">0 blocked</span></span><span class="cat-chev"></span></summary><div class="tc-category-body"><div class="tc-cat-actions"><button type="button" class="tc-cat-expand">Expand all</button><button type="button" class="tc-cat-collapse">Collapse all</button></div>
+
+<details class="tc PASS"><summary class="tc-head"><span><span class="chev"></span><span class="mono">TC-AUTH-001</span> - Login with valid Admin credentials succeeds and redirects to Dashboard</span><span class="badge PASS">PASS</span></summary><div class="row"><b>Requirement:</b> AUTH-FR-004</div><div class="row"><b>Expected:</b> User is redirected to the Dashboard (URL contains /dashboard/index).</div><div class="row"><b>Actual:</b> User was redirected to /web/index.php/dashboard/index after submitting valid Admin/admin123 credentials.</div><div class="row"><b>Test Data:</b> Username: Admin; Password: admin123</div><details class="evidence"><summary>Evidence</summary><div class="ev-body">Screenshot: evidence/screenshots/execution/TC-AUTH-001-pass.png<br>Notes: Core smoke test. No deviation from expected result.</div></details></details>
+
+<details class="tc PASS"><summary class="tc-head"><span><span class="chev"></span><span class="mono">TC-AUTH-002</span> - Login with wrong username and wrong password shows generic invalid-credentials error</span><span class="badge PASS">PASS</span></summary><div class="row"><b>Requirement:</b> AUTH-FR-002, BR-002</div><div class="row"><b>Expected:</b> An alert banner displays 'Invalid credentials'; both fields are cleared; user remains on the Login page (URL still /auth/login).</div><div class="row"><b>Actual:</b> Alert banner 'Invalid credentials' displayed; Username/Password fields empty after submit; URL remained /auth/login.</div><div class="row"><b>Test Data:</b> Username: invalid_user_AIQA; Password: WrongPass123!</div><details class="evidence"><summary>Evidence</summary><div class="ev-body">Screenshot: evidence/screenshots/execution/TC-AUTH-002-pass.png<br>Notes: Confirms no user-enumeration difference (BR-002).</div></details></details>
+
+<details class="tc PASS"><summary class="tc-head"><span><span class="chev"></span><span class="mono">TC-AUTH-003</span> - Login with valid username but wrong password is rejected</span><span class="badge PASS">PASS</span></summary><div class="row"><b>Requirement:</b> AUTH-FR-002, BR-002</div><div class="row"><b>Expected:</b> Alert banner displays 'Invalid credentials'; user remains on the Login page.</div><div class="row"><b>Actual:</b> Alert banner 'Invalid credentials' displayed; remained on /auth/login.</div><div class="row"><b>Test Data:</b> Username: Admin; Password: WrongPass123!</div><details class="evidence"><summary>Evidence</summary><div class="ev-body">Notes: Equivalence class: valid-username / invalid-password.</div></details></details>
+
+<details class="tc PASS"><summary class="tc-head"><span><span class="chev"></span><span class="mono">TC-AUTH-004</span> - Login with unknown username and a plausible password is rejected</span><span class="badge PASS">PASS</span></summary><div class="row"><b>Requirement:</b> AUTH-FR-002, BR-002</div><div class="row"><b>Expected:</b> Alert banner displays 'Invalid credentials'; user remains on the Login page.</div><div class="row"><b>Actual:</b> Alert banner 'Invalid credentials' displayed; remained on /auth/login.</div><div class="row"><b>Test Data:</b> Username: AIQA_NoSuchUser; Password: admin123</div><details class="evidence"><summary>Evidence</summary><div class="ev-body">Notes: Equivalence class: invalid-username / valid-format-password.</div></details></details>
+
+<details class="tc PASS"><summary class="tc-head"><span><span class="chev"></span><span class="mono">TC-AUTH-005</span> - Login with both Username and Password empty shows Required on both fields</span><span class="badge PASS">PASS</span></summary><div class="row"><b>Requirement:</b> AUTH-FR-003, NEG-AUTH-001</div><div class="row"><b>Expected:</b> Inline 'Required' message is displayed under both Username and Password; no navigation occurs; user remains on Login page.</div><div class="row"><b>Actual:</b> Both Username and Password showed inline 'Required' text; no navigation occurred.</div><div class="row"><b>Test Data:</b> Username: '' (empty); Password: '' (empty)</div><details class="evidence"><summary>Evidence</summary><div class="ev-body">Screenshot: evidence/screenshots/execution/TC-AUTH-005-pass.png</div></details></details>
+
+<details class="tc PASS"><summary class="tc-head"><span><span class="chev"></span><span class="mono">TC-AUTH-006</span> - Login with empty Username only shows Required under Username</span><span class="badge PASS">PASS</span></summary><div class="row"><b>Requirement:</b> AUTH-FR-003</div><div class="row"><b>Expected:</b> Inline 'Required' message is displayed under Username only; no navigation occurs.</div><div class="row"><b>Actual:</b> Required shown only under Username; Password retained its entered value; no navigation.</div><div class="row"><b>Test Data:</b> Username: '' (empty); Password: admin123</div><details class="evidence"><summary>Evidence</summary><div class="ev-body">Notes: Boundary of the two-field required-validation combination.</div></details></details>
+
+<details class="tc PASS"><summary class="tc-head"><span><span class="chev"></span><span class="mono">TC-AUTH-007</span> - Login with empty Password only shows Required under Password</span><span class="badge PASS">PASS</span></summary><div class="row"><b>Requirement:</b> AUTH-FR-003</div><div class="row"><b>Expected:</b> Inline 'Required' message is displayed under Password only; no navigation occurs.</div><div class="row"><b>Actual:</b> Required shown only under Password; Username retained 'Admin'; no navigation.</div><div class="row"><b>Test Data:</b> Username: Admin; Password: '' (empty)</div></details>
+
+<details class="tc PASS"><summary class="tc-head"><span><span class="chev"></span><span class="mono">TC-AUTH-008</span> - Forgot Password link navigates to the Reset Password request screen</span><span class="badge PASS">PASS</span></summary><div class="row"><b>Requirement:</b> AUTH-FR-005, AUTH-FR-006</div><div class="row"><b>Expected:</b> User is navigated to the Reset Password request page (URL contains /auth/requestPasswordResetCode) showing a Username field and 'Cancel'/'Reset Password' actions.</div><div class="row"><b>Actual:</b> Navigated to /auth/requestPasswordResetCode; Username field and Cancel/Reset Password buttons present.</div><div class="row"><b>Test Data:</b> None</div></details>
+
+<details class="tc PASS"><summary class="tc-head"><span><span class="chev"></span><span class="mono">TC-AUTH-009</span> - Submitting the Reset Password request with empty Username shows Required validation</span><span class="badge PASS">PASS</span></summary><div class="row"><b>Requirement:</b> AUTH-FR-006</div><div class="row"><b>Expected:</b> Inline 'Required' message is displayed under Username; no reset request is submitted; user remains on the Reset Password page.</div><div class="row"><b>Actual:</b> Required shown under Username; page did not navigate away; no reset request observed.</div><div class="row"><b>Test Data:</b> Username: '' (empty)</div><details class="evidence"><summary>Evidence</summary><div class="ev-body">Notes: No actual reset code requested.</div></details></details>
+
+<details class="tc PASS"><summary class="tc-head"><span><span class="chev"></span><span class="mono">TC-AUTH-010</span> - Cancel on the Reset Password request screen returns to Login with no residual state</span><span class="badge PASS">PASS</span></summary><div class="row"><b>Requirement:</b> AUTH-FR-006</div><div class="row"><b>Expected:</b> User is returned to the Login page (URL /auth/login); no reset request was submitted; Login fields are in their default empty state.</div><div class="row"><b>Actual:</b> Returned to /auth/login with empty Username/Password fields; no reset request submitted.</div><div class="row"><b>Test Data:</b> None</div></details>
+
+<details class="tc PASS"><summary class="tc-head"><span><span class="chev"></span><span class="mono">TC-AUTH-011</span> - Logout from an authenticated session ends the session and redirects to Login</span><span class="badge PASS">PASS</span></summary><div class="row"><b>Requirement:</b> AUTH-FR-007</div><div class="row"><b>Expected:</b> User is redirected to the Login page (URL /auth/login); session is terminated.</div><div class="row"><b>Actual:</b> Clicked Logout from topbar dropdown; redirected to /auth/login.</div><div class="row"><b>Test Data:</b> None</div><details class="evidence"><summary>Evidence</summary><div class="ev-body">Screenshot: evidence/screenshots/execution/TC-AUTH-011-pass.png</div></details></details>
+
+<details class="tc PASS"><summary class="tc-head"><span><span class="chev"></span><span class="mono">TC-AUTH-012</span> - After Logout, direct navigation to a previously accessible protected URL redirects back to Login</span><span class="badge PASS">PASS</span></summary><div class="row"><b>Requirement:</b> AUTH-FR-007</div><div class="row"><b>Expected:</b> After step 2, the user is redirected to the Login page (URL /auth/login). After step 4, the user is redirected back to the Login page; the protected page content is not displayed.</div><div class="row"><b>Actual:</b> Logged in, logged out (redirected to /auth/login), then direct navigation to /pim/viewEmployeeList redirected back to /auth/login; protected content not shown.</div><div class="row"><b>Test Data:</b> Username: Admin; Password: admin123</div><details class="evidence"><summary>Evidence</summary><div class="ev-body">Screenshot: evidence/screenshots/execution/TC-AUTH-012-pass.png<br>Notes: Self-contained test; confirms session invalidation, not just UI navigation.</div></details></details>
+
+</div></details>
+
+<details class="tc-category" data-cat="pim" open><summary><span class="cat-icon">&#128188;</span><span class="cat-name">PIM</span><span class="cat-counts"><span class="cc pass">15 passed</span><span class="cc fail">1 failed</span><span class="cc blocked">0 blocked</span></span><span class="cat-chev"></span></summary><div class="tc-category-body"><div class="tc-cat-actions"><button type="button" class="tc-cat-expand">Expand all</button><button type="button" class="tc-cat-collapse">Collapse all</button></div>
+
+<details class="tc PASS"><summary class="tc-head"><span><span class="chev"></span><span class="mono">TC-PIM-001</span> - Employee List loads successfully with documented columns and a valid Records Found count</span><span class="badge PASS">PASS</span></summary><div class="row"><b>Requirement:</b> PIM-FR-001, PIM-FR-002</div><div class="row"><b>Expected:</b> The table displays columns Id, First (&amp; Middle) Name, Last Name, Job Title, Employment Status, Sub Unit, Supervisor, Actions; a '(N) Records Found' label is shown above the table with N being a non-negative integer.</div><div class="row"><b>Actual:</b> All documented columns present; '(106) Records Found' shown (non-negative integer).</div><div class="row"><b>Test Data:</b> None</div><details class="evidence"><summary>Evidence</summary><div class="ev-body">Screenshot: evidence/screenshots/execution/TC-PIM-001-pass.png<br>Notes: Exact N not asserted per shared-demo-data risk.</div></details></details>
+
+<details class="tc PASS"><summary class="tc-head"><span><span class="chev"></span><span class="mono">TC-PIM-002</span> - Search Employee List by a known unique name returns the matching record</span><span class="badge PASS">PASS</span></summary><div class="row"><b>Requirement:</b> PIM-FR-003</div><div class="row"><b>Expected:</b> Only the matching owned AIQA employee record is returned in the results table; '(N) Records Found' reflects the filtered count.</div><div class="row"><b>Actual:</b> Typed 'AIQA_000635', selected the autocomplete suggestion 'AIQA_000635 AIQA_Employee_000635', clicked Search; result showed '(1) Record Found' matching only that AIQA record.</div><div class="row"><b>Test Data:</b> Employee Name: AIQA_000635 (record created by setup step of this run, empNumber 185, Employee Id 0384)</div><details class="evidence"><summary>Evidence</summary><div class="ev-body">Screenshot: evidence/screenshots/execution/TC-PIM-002-pass.png</div></details></details>
+
+<details class="tc FAIL"><summary class="tc-head"><span><span class="chev"></span><span class="mono">TC-PIM-003</span> - Search Employee List with an Employee ID that matches zero records shows an empty result state</span><span class="badge FAIL">FAIL</span></summary><div class="row"><b>Requirement:</b> PIM-FR-003</div><div class="row"><b>Expected:</b> The results show '(0) Records Found' / 'No Records Found', and the table displays no employee rows.</div><div class="row"><b>Actual:</b> Entering Employee Id 'AIQA-NONEXISTENT-999999' and clicking Search caused the backend API request to fail with HTTP 422 (Unprocessable Entity), identical to the previously reported defect. The table showed zero rows, but the prior '(117) Records Found' label remained stale/unchanged, and stale pagination controls remained visible. No error message was shown to the user.</div><div class="row"><b>Bug ID:</b> BUG-PIM-001</div><div class="row"><b>Test Data:</b> Employee Id: AIQA-NONEXISTENT-999999</div><details class="evidence"><summary>Evidence</summary><div class="ev-body">Screenshot: evidence/screenshots/execution/TC-PIM-003-fail.png (comparison: TC-PIM-003-fail-numeric-only.png)<br>Failure Classification: PRODUCT_DEFECT<br>Notes: Re-verified during this fresh execution: BUG-PIM-001 still reproduces identically (same HTTP 422 on the same API call). Defect remains open/unfixed. Not healed &mdash; per Healing Policy, product defects are never converted into the expected result.</div></details></details>
+
+<details class="tc PASS"><summary class="tc-head"><span><span class="chev"></span><span class="mono">TC-PIM-004</span> - Reset after a search clears filter fields and restores the full unfiltered list</span><span class="badge PASS">PASS</span></summary><div class="row"><b>Requirement:</b> PIM-FR-003</div><div class="row"><b>Expected:</b> After step 3, the filtered state is confirmed. After step 4, all filter inputs are cleared back to their default values, and the Employee List returns to its unfiltered state. Does not require the post-reset Records Found count to equal an earlier captured count.</div><div class="row"><b>Actual:</b> Applied Employee Id filter (9999999, numeric) confirming 'No Records Found', then clicked Reset; Employee Id field cleared and list returned to '(117) Records Found' unfiltered view.</div><div class="row"><b>Test Data:</b> Employee Id: 9999999 (numeric nonexistent ID, per current test design)</div><details class="evidence"><summary>Evidence</summary><div class="ev-body">Notes: Uses numeric nonexistent Employee Id per current test-cases.csv definition, avoiding the alphanumeric-ID defect path covered separately by TC-PIM-003/BUG-PIM-001.</div></details></details>
+
+<details class="tc PASS"><summary class="tc-head"><span><span class="chev"></span><span class="mono">TC-PIM-005</span> - Default Include filter is 'Current Employees Only' on page load</span><span class="badge PASS">PASS</span></summary><div class="row"><b>Requirement:</b> PIM-FR-003</div><div class="row"><b>Expected:</b> The 'Include' dropdown in the search panel defaults to 'Current Employees Only'.</div><div class="row"><b>Actual:</b> Include dropdown showed 'Current Employees Only' on Employee List page load.</div><div class="row"><b>Test Data:</b> None</div><details class="evidence"><summary>Evidence</summary><div class="ev-body">Notes: Observed as part of TC-PIM-001 snapshot.</div></details></details>
+
+<details class="tc PASS"><summary class="tc-head"><span><span class="chev"></span><span class="mono">TC-PIM-006</span> - Add Employee with valid unique AIQA First and Last Name creates the record and redirects to Personal Details</span><span class="badge PASS">PASS</span></summary><div class="row"><b>Requirement:</b> PIM-FR-010, PIM-FR-011, PIM-FR-012</div><div class="row"><b>Expected:</b> A new employee record is created; user is redirected to that employee's Personal Details page (URL contains /pim/viewPersonalDetails/empNumber/{id}); the entered First/Last Name and Employee Id are displayed.</div><div class="row"><b>Actual:</b> Employee created (empNumber=185, Employee Id=0384); redirected to /pim/viewPersonalDetails/empNumber/185; First Name 'AIQA_000635' and Last Name 'AIQA_Employee_000635' displayed.</div><div class="row"><b>Test Data:</b> First Name: AIQA_000635; Last Name: AIQA_Employee_000635</div><details class="evidence"><summary>Evidence</summary><div class="ev-body">Screenshot: evidence/screenshots/execution/TC-PIM-006-pass.png<br>Notes: Record deleted during cleanup at end of run.</div></details></details>
+
+<details class="tc PASS"><summary class="tc-head"><span><span class="chev"></span><span class="mono">TC-PIM-007</span> - Add Employee with both First Name and Last Name empty is blocked with Required validation</span><span class="badge PASS">PASS</span></summary><div class="row"><b>Requirement:</b> PIM-FR-012, PIM-FR-013, NEG-PIM-001</div><div class="row"><b>Expected:</b> Inline 'Required' messages are displayed under First Name and Last Name; no employee record is created; user remains on the Add Employee form.</div><div class="row"><b>Actual:</b> Required shown under both First Name and Last Name; remained on /pim/addEmployee; Employee Id retained prefilled value.</div><div class="row"><b>Test Data:</b> First Name: '' (empty); Last Name: '' (empty)</div><details class="evidence"><summary>Evidence</summary><div class="ev-body">Screenshot: evidence/screenshots/execution/TC-PIM-007-pass.png</div></details></details>
+
+<details class="tc PASS"><summary class="tc-head"><span><span class="chev"></span><span class="mono">TC-PIM-008</span> - Add Employee with only First Name provided (Last Name empty) is blocked with Required validation on Last Name</span><span class="badge PASS">PASS</span></summary><div class="row"><b>Requirement:</b> PIM-FR-012, PIM-FR-013</div><div class="row"><b>Expected:</b> Inline 'Required' message is displayed under Last Name only; no record is created.</div><div class="row"><b>Actual:</b> Required shown only under Last Name; First Name retained entered value.</div><div class="row"><b>Test Data:</b> First Name: AIQA_000635; Last Name: '' (empty)</div></details>
+
+<details class="tc PASS"><summary class="tc-head"><span><span class="chev"></span><span class="mono">TC-PIM-009</span> - Add Employee with only Last Name provided (First Name empty) is blocked with Required validation on First Name</span><span class="badge PASS">PASS</span></summary><div class="row"><b>Requirement:</b> PIM-FR-012, PIM-FR-013</div><div class="row"><b>Expected:</b> Inline 'Required' message is displayed under First Name only; no record is created.</div><div class="row"><b>Actual:</b> Required shown only under First Name; Last Name retained entered value.</div><div class="row"><b>Test Data:</b> First Name: '' (empty); Last Name: AIQA_Employee_000635</div></details>
+
+<details class="tc PASS"><summary class="tc-head"><span><span class="chev"></span><span class="mono">TC-PIM-010</span> - Add Employee with only Middle Name filled (First/Last empty) does not satisfy required-field validation</span><span class="badge PASS">PASS</span></summary><div class="row"><b>Requirement:</b> PIM-FR-010</div><div class="row"><b>Expected:</b> Inline 'Required' messages are still displayed under First Name and Last Name; no record is created; confirms Middle Name is not a substitute for the mandatory fields.</div><div class="row"><b>Actual:</b> Required still shown under First Name and Last Name despite Middle Name = 'AIQA_Mid' being filled.</div><div class="row"><b>Test Data:</b> First Name: '' (empty); Middle Name: AIQA_Mid; Last Name: '' (empty)</div></details>
+
+<details class="tc PASS"><summary class="tc-head"><span><span class="chev"></span><span class="mono">TC-PIM-011</span> - Employee Id auto-populates with a default value when the Add Employee form loads</span><span class="badge PASS">PASS</span></summary><div class="row"><b>Requirement:</b> PIM-FR-011</div><div class="row"><b>Expected:</b> The Employee Id field is pre-populated with a non-empty, system-suggested value before any user input.</div><div class="row"><b>Actual:</b> Employee Id field showed auto-populated value '0384' on form load (later '0395' on second load).</div><div class="row"><b>Test Data:</b> None</div><details class="evidence"><summary>Evidence</summary><div class="ev-body">Notes: Observed on Add Employee form load.</div></details></details>
+
+<details class="tc PASS"><summary class="tc-head"><span><span class="chev"></span><span class="mono">TC-PIM-012</span> - Edit and save License Expiry Date and Gender on an AIQA-owned record persist correctly</span><span class="badge PASS">PASS</span></summary><div class="row"><b>Requirement:</b> PIM-FR-018</div><div class="row"><b>Expected:</b> The page retains/redisplays License Expiry Date '2030-01-01' and Gender 'Male' after Save completes; values persist after the page reload in step 5.</div><div class="row"><b>Actual:</b> Set License Expiry Date to 2030-01-01 and Gender to Male via label click, saved; reloaded page; both values remained set after reload.</div><div class="row"><b>Test Data:</b> First Name: AIQA_000635; Last Name: AIQA_Employee_000635; License Expiry Date: 2030-01-01; Gender: Male</div><details class="evidence"><summary>Evidence</summary><div class="ev-body">Screenshot: evidence/screenshots/execution/TC-PIM-012-pass.png<br>Notes: Reused the record created in TC-PIM-006 rather than creating a separate one, since it was already available and owned by this run; deleted during final cleanup.</div></details></details>
+
+<details class="tc PASS"><summary class="tc-head"><span><span class="chev"></span><span class="mono">TC-PIM-013</span> - Personal Details Save with First Name cleared (empty) is blocked with Required validation</span><span class="badge PASS">PASS</span></summary><div class="row"><b>Requirement:</b> PIM-FR-018</div><div class="row"><b>Expected:</b> Inline 'Required' message is displayed under First Name; the change is not persisted.</div><div class="row"><b>Actual:</b> Cleared First Name and clicked Save; Required shown under First Name; no navigation; Last Name value unaffected.</div><div class="row"><b>Test Data:</b> First Name cleared to '' (empty) on existing AIQA record</div><details class="evidence"><summary>Evidence</summary><div class="ev-body">Screenshot: evidence/screenshots/execution/TC-PIM-013-pass.png<br>Notes: Verifies required-field consistency between Add Employee and Personal Details.</div></details></details>
+
+<details class="tc PASS"><summary class="tc-head"><span><span class="chev"></span><span class="mono">TC-PIM-014</span> - Changing Gender on Employee Personal Details is saved and persists</span><span class="badge PASS">PASS</span></summary><div class="row"><b>Requirement:</b> PIM-FR-018</div><div class="row"><b>Expected:</b> The selected Gender 'Female' persists and is displayed as selected after the reload/reopen in step 4.</div><div class="row"><b>Actual:</b> Changed Gender to Female via label click, saved, reloaded page; Female radio remained checked after reload.</div><div class="row"><b>Test Data:</b> Gender: Female</div><details class="evidence"><summary>Evidence</summary><div class="ev-body">Screenshot: evidence/screenshots/execution/TC-PIM-014-pass.png<br>Notes: Gender radio set via label click due to EXP-PIM-009 pointer-interception quirk (execution technique note only).</div></details></details>
+
+<details class="tc PASS"><summary class="tc-head"><span><span class="chev"></span><span class="mono">TC-PIM-015</span> - Malformed date entry in License Expiry Date is rejected or sanitized rather than silently corrupting data</span><span class="badge PASS">PASS</span></summary><div class="row"><b>Requirement:</b> PIM-FR-018</div><div class="row"><b>Expected:</b> The malformed date is rejected: an inline validation message 'Should be a valid date in yyyy-dd-mm format' is displayed, Save is blocked, and the field is not silently stored or corrupted.</div><div class="row"><b>Actual:</b> Entering '99/99/9999' into License Expiry Date and clicking Save produced the exact inline validation message 'Should be a valid date in yyyy-dd-mm format'. Save was blocked; no data corruption occurred.</div><div class="row"><b>Test Data:</b> License Expiry Date: '99/99/9999' (malformed)</div><details class="evidence"><summary>Evidence</summary><div class="ev-body">Screenshot: evidence/screenshots/execution/TC-PIM-015-pass.png<br>Notes: Re-verified against the current (post-reclassification) deterministic Expected Result; matches exactly. Needs Automation = Yes confirmed still appropriate.</div></details></details>
+
+<details class="tc PASS"><summary class="tc-head"><span><span class="chev"></span><span class="mono">TC-PIM-016</span> - Add Employee overriding the auto-suggested Employee Id with a duplicate of an existing Id is handled without data corruption</span><span class="badge PASS">PASS</span></summary><div class="row"><b>Requirement:</b> PIM-FR-011</div><div class="row"><b>Expected:</b> The duplicate Employee Id is rejected: an inline validation message 'Employee Id already exists' is displayed, Save is blocked, and no duplicate record or data corruption occurs.</div><div class="row"><b>Actual:</b> Overriding the auto-suggested Employee Id (0395) with an already-in-use Id (0384, from the TC-PIM-006 record) and clicking Save produced the exact inline validation message 'Employee Id already exists'. Save was blocked; no new/duplicate record was created; no crash or data corruption occurred.</div><div class="row"><b>Test Data:</b> First Name: AIQA_Dup_000635; Last Name: AIQA_DupLast_000635; Employee Id: 0384 (duplicate of existing AIQA record)</div><details class="evidence"><summary>Evidence</summary><div class="ev-body">Screenshot: evidence/screenshots/execution/TC-PIM-016-pass.png<br>Notes: Re-verified against the current (post-reclassification) deterministic Expected Result; matches exactly. Needs Automation = Yes confirmed still appropriate.</div></details></details>
+
+</div></details>
+
+</details>
+
+<details class="section-collapse" open><summary>3. Defects &amp; Findings</summary>
+<div class="finding defect"><div class="kind">Product Defect</div><b>BUG-PIM-001</b> &mdash; Employee List search with a non-numeric Employee Id causes an unhandled API error (HTTP 422); the UI shows a stale "Records Found" count and stale pagination instead of a "No Records Found" state. Related to TC-PIM-003 / PIM-FR-003. Reproduced twice across two separate execution runs with identical results; confirmed NOT to occur with a purely numeric nonexistent Employee Id. Status: New, open, not healed. See evidence/bugs/BUG-PIM-001.md.</div>
+<div class="finding info"><div class="kind">Resolved Unknown</div>TC-PIM-015 and TC-PIM-016 (License Expiry Date malformed-input validation and duplicate Employee Id validation) were previously REVIEW REQUIRED pending observed application behavior. Both are now re-verified as PASS with deterministic, exact-match Expected Results ("Should be a valid date in yyyy-dd-mm format" and "Employee Id already exists" respectively), and both were reclassified Needs Automation = Yes.</div>
+</details>
+
+<details class="section-collapse" open><summary>4. Evidence &amp; Cleanup</summary><div class="cleanup"><b>Evidence / cleanup summary</b><ul class="small-list"><li>Screenshots: 16 fresh screenshots captured this run (evidence/screenshots/execution/)</li><li>Bugs created: 0 new (BUG-PIM-001 re-confirmed from a prior run, not re-created)</li><li>Test data created: 2 AIQA employee records (AIQA_000635 / empNumber 185 / Employee Id 0384; AIQA_Dup_000635 attempted duplicate, blocked/not created)</li><li>Test data cleaned: 1 AIQA employee record deleted at end of run (empNumber 185)</li><li>Remaining owned records: 0</li><li>Tools used: Playwright MCP (browser_navigate, browser_snapshot, browser_click, browser_type, browser_take_screenshot, browser_console_messages, browser_wait_for, browser_resize); PowerShell (Import-Csv/Group-Object for structural validation); Bash (history preservation, verification)</li></ul></div></details>
+</div><script>
+(function(){
+  var cards = Array.prototype.slice.call(document.querySelectorAll('details.tc'));
+  var sections = Array.prototype.slice.call(document.querySelectorAll('details.section-collapse'));
+  var categories = Array.prototype.slice.call(document.querySelectorAll('details.tc-category'));
+  var search = document.getElementById('tcSearch');
+  var statusSel = document.getElementById('tcStatusFilter');
+  var categorySel = document.getElementById('tcCategoryFilter');
+  var countEl = document.getElementById('tcCount');
+  var noResultsEl = document.getElementById('tcNoResults');
+  var resetBtn = document.getElementById('tcResetFilters');
+  var expandBtn = document.getElementById('tcExpandAll');
+  var collapseBtn = document.getElementById('tcCollapseAll');
+
+  function applyFilter(){
+    if(!search || !statusSel || !categorySel || !countEl || !noResultsEl) return;
+    var q = search.value.trim().toLowerCase();
+    var status = statusSel.value;
+    var category = categorySel.value;
+    var visible = 0;
+    cards.forEach(function(card){
+      var matchesStatus = !status || card.classList.contains(status);
+      var matchesText = !q || card.textContent.toLowerCase().indexOf(q) !== -1;
+      var parentCategory = card.closest('details.tc-category');
+      var matchesCategory = !category || (parentCategory && parentCategory.getAttribute('data-cat') === category);
+      var show = matchesStatus && matchesText && matchesCategory;
+      card.classList.toggle('js-hidden', !show);
+      if (show) visible++;
+      if (show && q) card.open = true;
+    });
+    categories.forEach(function(cat){
+      var anyVisible = cat.querySelector('details.tc:not(.js-hidden)');
+      var matchesCategory = !category || cat.getAttribute('data-cat') === category;
+      cat.classList.toggle('cat-empty', !anyVisible || !matchesCategory);
+      if (anyVisible && matchesCategory && (q || status || category)) cat.open = true;
+    });
+    countEl.textContent = visible + ' / ' + cards.length + ' shown';
+    noResultsEl.classList.toggle('js-hidden', visible !== 0);
+  }
+
+  if(search) search.addEventListener('input', applyFilter);
+  if(statusSel) statusSel.addEventListener('change', applyFilter);
+  if(categorySel) categorySel.addEventListener('change', applyFilter);
+  if(resetBtn) resetBtn.addEventListener('click', function(e){
+    e.preventDefault(); e.stopPropagation();
+    search.value=''; statusSel.value=''; categorySel.value=''; applyFilter();
+  });
+  if(expandBtn) expandBtn.addEventListener('click', function(e){
+    e.preventDefault(); e.stopPropagation();
+    cards.forEach(function(c){ c.open=true; }); sections.forEach(function(s){ s.open=true; }); categories.forEach(function(c){ c.open=true; });
+  });
+  if(collapseBtn) collapseBtn.addEventListener('click', function(e){
+    e.preventDefault(); e.stopPropagation();
+    cards.forEach(function(c){ c.open=false; }); sections.forEach(function(s){ s.open=false; }); categories.forEach(function(c){ c.open=false; });
+  });
+  categories.forEach(function(cat){
+    var catCards = Array.prototype.slice.call(cat.querySelectorAll('details.tc'));
+    var ex=cat.querySelector('.tc-cat-expand'), co=cat.querySelector('.tc-cat-collapse');
+    if(ex) ex.addEventListener('click', function(e){e.preventDefault();e.stopPropagation();catCards.forEach(function(c){c.open=true;});});
+    if(co) co.addEventListener('click', function(e){e.preventDefault();e.stopPropagation();catCards.forEach(function(c){c.open=false;});});
+  });
+  applyFilter();
+})();
+</script>
+</body></html>

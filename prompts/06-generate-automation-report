@@ -1,0 +1,16 @@
+Regenerate the custom automation execution report from the latest Playwright run.
+
+Use only the latest:
+- artifacts/05-automation/results.json
+- artifacts/05-automation/healing-report.md
+- evidence/bugs/BUG-PIM-001.md
+- templates/qa-report-style-reference.html
+
+Important:
+- The style reference is STYLE ONLY, not a data source.
+- Do not reuse any old project data from the template.
+- All counts, statuses, durations, failures, and evidence must come from the latest OrangeHRM execution.
+- Preserve TC-PIM-003 as FAIL if BUG-PIM-001 is still reproduced.
+- Do not convert product defects to PASS.
+- Update:
+  artifacts/05-automation/automation-execution-report.html
