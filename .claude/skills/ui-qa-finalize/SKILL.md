@@ -1,3 +1,9 @@
+---
+name: ui-qa-finalize
+description: Milestone 7 - produce the final QA summary, traceability report and reusable workflow diagram. Use when the tester asks to finalize the QA cycle.
+disable-model-invocation: true
+---
+
 # Reusable AI QA Workflow Diagram
 
 As part of finalization, generate or update:

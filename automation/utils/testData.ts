@@ -1,3 +1,5 @@
+import { ENV } from './env';
+
 const PREFIX = 'AIQA';
 // OrangeHRM enforces a 30-character max on First/Last Name fields.
 const MAX_NAME_LENGTH = 30;
@@ -15,8 +17,8 @@ export function uniqueEmployeeName(label = 'Employee'): { firstName: string; las
 }
 
 export const VALID_ADMIN_CREDENTIALS = {
-  username: 'Admin',
-  password: 'admin123',
+  username: ENV.adminUsername,
+  password: ENV.adminPassword,
 };
 
 export const TEST_PREFIX = PREFIX;

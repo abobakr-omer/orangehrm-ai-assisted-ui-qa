@@ -1,6 +1,6 @@
 ---
 name: ui-qa-healing
-description: Diagnose and safely heal Playwright automation defects from the Milestone 5 baseline, rerun affected tests, preserve genuine product defects, perform final regression, maintain failure history and annotated bug evidence, and generate the final post-healing automation results and report.
+description: Milestone 6 - diagnose failing automation, heal only automation defects (selectors, waits, data), keep genuine product defects failing, rerun and regenerate the final automation report. Use when automated tests fail and need diagnosis.
 disable-model-invocation: true
 ---
 
@@ -123,7 +123,7 @@ Automatically read:
 - current traces under `evidence/traces/`
 - current videos when available
 - `templates/qa-automation-execution-report-template.html`
-- `templates/another_task_template_with_data.html`, when available
+- `artifacts/05-automation/automation-execution-report.html` (previous run, style reference only), when available
 
 If an existing:
 
@@ -1033,7 +1033,7 @@ Automatically read BOTH:
 
 and, when available:
 
-`templates/another_task_template_with_data.html`
+`artifacts/05-automation/automation-execution-report.html`
 
 Use the clean template for reusable report requirements.
 

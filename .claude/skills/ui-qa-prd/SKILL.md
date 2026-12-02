@@ -1,3 +1,9 @@
+---
+name: ui-qa-prd
+description: Milestone 1 - write the PRD for the whole application described in config/project.md, separating PRD scope from the current QA testing scope. Use when the tester asks to create or regenerate the PRD.
+disable-model-invocation: true
+---
+
 Regenerate Milestone 1 PRD from scratch using the UPDATED ui-qa-prd skill.
 
 The new PRD must describe the COMPLETE OrangeHRM system, not only the modules

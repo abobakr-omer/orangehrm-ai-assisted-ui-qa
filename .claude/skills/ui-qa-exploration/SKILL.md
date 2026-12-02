@@ -1,6 +1,6 @@
 ---
 name: ui-qa-exploration
-description: Explore the configured UI scope through Playwright MCP and document observed, inferred, and unknown application behavior.
+description: Milestone 2 - explore the configured UI scope live through Playwright MCP and record observed, inferred and unknown behavior with evidence. Use when the tester asks to explore the app before test design.
 disable-model-invocation: true
 ---
 

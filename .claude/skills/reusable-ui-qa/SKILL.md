@@ -1,6 +1,6 @@
 ---
 name: reusable-ui-qa
-description: Shared reusable policy for AI-assisted UI QA workflows across PRD generation, exploration, test design, execution, Playwright automation, healing, and final reporting.
+description: Shared policy for every UI QA milestone (scope, data safety, OBSERVED/INFERRED/UNKNOWN, traceability, scope and automation gates, failure classification). Policy only - it never starts a milestone. Read it before running any ui-qa-* milestone skill.
 disable-model-invocation: true
 ---
 

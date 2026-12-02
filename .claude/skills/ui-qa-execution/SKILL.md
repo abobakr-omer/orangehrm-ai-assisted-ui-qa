@@ -1,3 +1,9 @@
+---
+name: ui-qa-execution
+description: Milestone 4 - execute the in-scope test cases through Playwright MCP, capture evidence, file bug reports and build the manual execution HTML report. Use when the tester asks to run the designed test cases.
+disable-model-invocation: true
+---
+
 # Manual Execution Report References
 
 For the Milestone 4 HTML execution report, automatically read BOTH:
@@ -6,7 +12,7 @@ For the Milestone 4 HTML execution report, automatically read BOTH:
 
 and:
 
-`templates/another_task_template_with_data.html`
+`artifacts/04-execution/manual-execution-report.html`
 
 The two files have different purposes.
 
@@ -30,9 +36,9 @@ Use it for:
 
 ## Golden Report Reference
 
-`another_task_template_with_data.html`
+`manual-execution-report.html`
 
-is a previously completed report containing data from another task.
+is a previously completed report from an earlier execution run.
 
 It is a GOLDEN STYLE / STRUCTURE / INTERACTION reference.
 
@@ -86,7 +92,7 @@ The goal is to preserve the same report EXPERIENCE and STRUCTURE.
 
 # Critical — Golden Reference Data Isolation
 
-`another_task_template_with_data.html` contains data from another task.
+`manual-execution-report.html` contains data from an earlier run.
 
 It is NEVER a source of current project data.
 
@@ -211,7 +217,7 @@ Do NOT redesign the report from scratch.
 
 Start from the structural and interaction concepts in:
 
-`templates/another_task_template_with_data.html`
+`artifacts/04-execution/manual-execution-report.html`
 
 and adapt them to the current UI QA execution data.
 
@@ -420,7 +426,7 @@ Do not merely copy JavaScript without verifying the resulting report behavior.
 
 Before completion, compare the generated report against:
 
-`templates/another_task_template_with_data.html`
+`artifacts/04-execution/manual-execution-report.html`
 
 Verify preservation of the same general:
 

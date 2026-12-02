@@ -1,17 +1,30 @@
 {
   "name": "orangehrm-ai-testing",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "AI-assisted end-to-end UI QA for the OrangeHRM demo: Claude Code skills + Playwright MCP for the QA workflow, Playwright Test + TypeScript for automation.",
   "scripts": {
-    "test": "playwright test --config=\"automation script/playwright.config.ts\""
+    "test": "playwright test --config=automation/playwright.config.ts",
+    "test:headed": "playwright test --config=automation/playwright.config.ts --headed",
+    "test:ui": "playwright test --config=automation/playwright.config.ts --ui",
+    "report": "playwright show-report playwright-report"
   },
-  "keywords": [],
-  "author": "",
+  "keywords": [
+    "qa",
+    "playwright",
+    "typescript",
+    "test-automation",
+    "claude-code",
+    "mcp",
+    "orangehrm"
+  ],
+  "author": "Aboubakr Omar",
   "license": "ISC",
   "type": "commonjs",
   "devDependencies": {
     "@playwright/test": "^1.63.0",
     "typescript": "^7.0.2"
+  },
+  "engines": {
+    "node": ">=20.12"
   }
 }

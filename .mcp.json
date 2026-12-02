@@ -4,8 +4,10 @@
       "command": "npx",
       "args": [
         "-y",
-        "@playwright/mcp@latest",
-        "--headless"
+        "@playwright/mcp@0.0.86",
+        "--headless",
+        "--output-dir",
+        ".playwright-mcp"
       ]
     }
   }

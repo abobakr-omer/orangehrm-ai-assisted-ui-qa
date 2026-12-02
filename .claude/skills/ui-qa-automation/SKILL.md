@@ -1,6 +1,6 @@
 ---
 name: ui-qa-automation
-description: Generate permanent Playwright TypeScript automation only for approved automation candidates, execute the initial automation suite, classify failures, preserve product defects, capture annotated visual bug evidence, and generate or regenerate the automation execution report.
+description: Milestone 5 - generate Playwright TypeScript automation only for approved automation candidates, run it, classify failures, keep product defects visible and build the automation report. Use when the tester asks to automate approved test cases.
 disable-model-invocation: true
 ---
 
@@ -103,7 +103,7 @@ Before generating or executing automation, automatically read:
 - `artifacts/04-execution/execution-results.csv`
 - relevant current bug reports under `evidence/bugs/`
 - `templates/qa-automation-execution-report-template.html`
-- `templates/another_task_template_with_data.html`, when available
+- `artifacts/05-automation/automation-execution-report.html` (previous run, style reference only), when available
 - existing files under `automation/`, when present
 
 The agent may also read current manual execution screenshots or other evidence when needed to understand previously observed UI behavior.

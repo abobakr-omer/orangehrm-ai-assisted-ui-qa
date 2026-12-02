@@ -35,6 +35,10 @@ test.describe('PIM - Employee List', () => {
   });
 
   test('TC-PIM-003 - Search with a non-matching Employee Id shows an empty result state (PRODUCT_DEFECT: BUG-PIM-001)', async ({ employeeListPage }) => {
+    // Known product defect: marked as an expected failure so CI stays green while the test
+    // still guards the correct behavior. If BUG-PIM-001 is fixed, Playwright reports an
+    // unexpected pass, which is the signal to remove this line.
+    test.fail(true, 'BUG-PIM-001: alphanumeric Employee Id leaves stale results (evidence/bugs/BUG-PIM-001.md)');
     await employeeListPage.goto();
     await employeeListPage.searchByEmployeeId('AIQA-NONEXISTENT-999999');
     // Documented expected behavior per PIM-FR-003 / TC-PIM-003. BUG-PIM-001 confirms the

@@ -1,6 +1,6 @@
 ---
 name: ui-qa-test-design
-description: Generate structured UI test cases from the approved PRD and exploration evidence with scope and automation gates.
+description: Milestone 3 - design structured UI test cases (CSV + suite review) from the approved PRD and exploration evidence, with Valid in Scope and Needs Automation gates. Use when the tester asks to design or regenerate test cases.
 disable-model-invocation: true
 ---
 
