@@ -6,7 +6,9 @@
     "test": "playwright test --config=automation/playwright.config.ts",
     "test:headed": "playwright test --config=automation/playwright.config.ts --headed",
     "test:ui": "playwright test --config=automation/playwright.config.ts --ui",
-    "report": "playwright show-report playwright-report"
+    "test:list": "playwright test --config=automation/playwright.config.ts --list",
+    "report": "node scripts/open-latest-report.js",
+    "auth:session": "node scripts/save-session.js"
   },
   "keywords": [
     "qa",

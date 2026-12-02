@@ -10,6 +10,9 @@ jobs:
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      # Each CI run gets its own folder under runs/, named after the workflow run.
+      RUN_ID: ci-${{ github.run_number }}-${{ github.run_attempt }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -22,10 +25,13 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Run tests against the public OrangeHRM demo
         run: npm test
-      - name: Upload HTML report
+      - name: Add run summary to the job page
+        if: always()
+        run: cat "runs/${RUN_ID}/summary.md" >> "$GITHUB_STEP_SUMMARY" || true
+      - name: Upload the run folder (summary, results, HTML report, traces)
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-report
-          path: playwright-report/
+          name: run-${{ env.RUN_ID }}
+          path: runs/${{ env.RUN_ID }}/
           retention-days: 14

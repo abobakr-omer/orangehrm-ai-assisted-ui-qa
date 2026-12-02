@@ -12,16 +12,28 @@ if (fs.existsSync(envFile)) process.loadEnvFile(envFile);
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const { ENV } = require('./utils/env');
 
+// One folder per test run: runs/<RUN_ID>/. The id is fixed once in the main process and
+// inherited by the worker processes, so every part of a run writes to the same folder.
+// Set RUN_ID yourself (CI does) or let it default to a local timestamp.
+if (!process.env.RUN_ID) {
+  const d = new Date();
+  const pad = (n: number) => String(n).padStart(2, '0');
+  process.env.RUN_ID = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`;
+}
+const runDir = path.join(projectRoot, 'runs', process.env.RUN_ID);
+
 export default defineConfig({
   testDir: './tests',
   fullyParallel: false,
   workers: 1,
   // One retry on CI only: the public demo is shared and occasionally slow.
   retries: process.env.CI ? 1 : 0,
+  outputDir: path.join(runDir, 'test-results'),
   reporter: [
     ['list'],
-    ['html', { outputFolder: path.join(projectRoot, 'playwright-report'), open: 'never' }],
-    ['json', { outputFile: path.join(projectRoot, 'artifacts/05-automation/results.json') }],
+    ['html', { outputFolder: path.join(runDir, 'report'), open: 'never' }],
+    ['json', { outputFile: path.join(runDir, 'results.json') }],
+    ['./reporters/run-record-reporter.ts', { runDir, baseURL: ENV.baseURL }],
   ],
   use: {
     baseURL: ENV.baseURL,

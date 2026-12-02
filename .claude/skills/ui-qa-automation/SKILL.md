@@ -211,6 +211,8 @@ Provide:
 
 `artifacts/05-automation/results.json`
 
+> Each Playwright run writes its raw output to `runs/<RUN_ID>/results.json`. This file is the curated milestone results file built from a run: record the `RUN_ID` it was taken from.
+
 After the initial run, this becomes the source of truth for:
 
 - automation execution status,

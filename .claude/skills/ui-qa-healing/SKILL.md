@@ -209,6 +209,8 @@ It does NOT override the approved Expected Result.
 
 `artifacts/05-automation/results.json`
 
+> Each Playwright run writes its raw output to `runs/<RUN_ID>/results.json`. This file is the curated milestone results file built from a run: record the `RUN_ID` it was taken from.
+
 provides the Milestone 5 initial automation execution baseline.
 
 The initial result must remain preserved.

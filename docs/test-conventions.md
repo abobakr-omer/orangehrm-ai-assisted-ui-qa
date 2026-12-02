@@ -10,6 +10,7 @@ Rules for code in `automation/`. They apply to code written by hand and to code 
 | Pages | `automation/pages/` | One class per screen: locators as `readonly` fields set in the constructor, plus user-level actions and expectations (`login()`, `expectNoRecordsFound()`) | Test data, assertions about business rules unrelated to the screen |
 | Fixtures | `automation/fixtures/` | Page-object wiring, authenticated sessions, cleanup of records created by a test | Test steps |
 | Tests | `automation/tests/` | Readable scenarios that call page methods | Raw locators, hard-coded URLs or credentials, waits on fixed timeouts |
+| Run reporter | `automation/reporters/` | Writes the run record (`runs/<RUN_ID>/summary.md`, `run-info.json`) | Test logic |
 | Data and environment | `automation/utils/` | `testData.ts` (unique `AIQA` data builders), `env.ts` (base URL and credentials from environment variables) | Secrets with real value - those go in `.env` |
 
 ## Locators

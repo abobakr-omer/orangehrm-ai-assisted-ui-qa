@@ -192,3 +192,69 @@ At the end of every milestone:
 6. Preserve relevant evidence.
 7. Stop after the requested milestone.
 8. Do NOT automatically start the next milestone.
+---
+
+# Before Any Work - Status Check and Route Choice
+
+Before starting any milestone, report the current state of every milestone (done / in progress / missing,
+with the artifact path) and ask the tester which route to run:
+
+| Route | Milestones |
+|---|---|
+| Manual | 1 PRD → 2 Exploration → 3 Test design → 4 Execution (manual report is the final output) |
+| Automation | 1 PRD → 2 Exploration → 3 Test design → 5 Automation → 7 Finalize, with 6 Healing only when the tester asks |
+| One milestone | A single named milestone - show which of its inputs exist and wait for confirmation |
+
+Never assume the tester wants to resume, and never assume they want to start again.
+New scope (a new module, feature or user story) always goes through `ui-qa-intake` first.
+
+---
+
+# Missing Inputs
+
+If a milestone's required input is missing, stop and say exactly what is missing.
+The tester may explicitly choose to continue anyway. In that case:
+
+1. Work only from the inputs that exist.
+2. List every missing input at the top of the output artifact.
+3. Mark each affected section as a GAP.
+4. Never fill a gap with assumed behavior.
+
+A run that continued with missing inputs must say so in its output and in the completion report.
+
+---
+
+# Browser Mode
+
+Before every live browser session, ask: visible (headed) or headless?
+
+- Recommended: visible for exploration and manual execution (milestones 2 and 4) - use the `playwright` MCP server.
+- Recommended: headless for automation work (milestones 5 and 6) - use the `playwright-headless` MCP server.
+
+A recommendation is not a decision: always ask.
+
+---
+
+# Credentials and Sessions
+
+- Never type a password, token or other secret into an MCP tool call - tool arguments are visible in the transcript.
+- To work logged in, the tester runs `npm run auth:session`, which logs in from `.env` and saves the session to
+  `.auth/session.json` (gitignored); start the browser from that saved session.
+- If no session exists and login is needed, stop and ask the tester.
+
+---
+
+# Documentation for the Installed Versions
+
+When writing or fixing Playwright code, look up the API in the `context7` MCP server for the exact
+`@playwright/test` version in `package-lock.json`, instead of relying on memory.
+
+---
+
+# Run History
+
+- Every `npm test` writes one folder: `runs/<RUN_ID>/` with `summary.md`, `run-info.json`, `results.json`,
+  plus the local HTML report and traces.
+- A run folder is the record of one execution. Never edit or delete it.
+- Milestone artifacts (`artifacts/`) are the lasting design work. When a milestone uses a run's results
+  (for example the automation baseline in `artifacts/05-automation/results.json`), cite the `RUN_ID` it came from.

@@ -2,13 +2,15 @@
   "mcpServers": {
     "playwright": {
       "command": "npx",
-      "args": [
-        "-y",
-        "@playwright/mcp@0.0.86",
-        "--headless",
-        "--output-dir",
-        ".playwright-mcp"
-      ]
+      "args": ["-y", "@playwright/mcp@0.0.86", "--output-dir", ".playwright-mcp"]
+    },
+    "playwright-headless": {
+      "command": "npx",
+      "args": ["-y", "@playwright/mcp@0.0.86", "--headless", "--output-dir", ".playwright-mcp"]
+    },
+    "context7": {
+      "command": "npx",
+      "args": ["-y", "@upstash/context7-mcp@4.9.2"]
     }
   }
 }

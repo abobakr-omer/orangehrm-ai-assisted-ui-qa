@@ -1,7 +1,16 @@
 node_modules/
 playwright-report/
 test-results/
+
+# Run history: each run's summary.md, run-info.json and results.json are kept;
+# the heavy HTML report and traces stay local (CI attaches them to the run instead).
+runs/*/report/
+runs/*/test-results/
+
+# Secrets and saved browser sessions - never commit
 .env
 .env.*
 !.env.example
+.auth/
+
 .playwright-mcp/
