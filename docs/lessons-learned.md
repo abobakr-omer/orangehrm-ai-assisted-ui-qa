@@ -14,3 +14,4 @@ Read this before writing or fixing automation - each one cost real debugging tim
 | 7 | **Search before you clean up.** The employee list is paginated; a new record is usually not on page 1. Clean-up must filter first, then delete. | `deleteEmployeeByName()` |
 | 8 | **Never heal a product defect.** TC-PIM-003 keeps targeting the correct behavior and is marked as an expected failure, linked to its bug report, until the bug is fixed. | BUG-PIM-001 |
 | 9 | **Read results from files, not from memory.** The automation gate (26 candidates) was recounted from the CSV and matched against `--list` output before reporting. | Automation gate |
+| 10 | **Read environment settings, don't hard-code them.** Another user switched the shared demo's date format from `yyyy-dd-mm` to `dd-yyyy-mm`; two date tests broke. They now read the format from the field placeholder. | TC-PIM-012, TC-PIM-015 (environment, 2 Dec 2026) |

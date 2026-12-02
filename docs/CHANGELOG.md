@@ -13,6 +13,8 @@
 - **MCP servers:** `playwright` (visible), `playwright-headless`, `context7`.
 - **CI:** each run gets its own `RUN_ID`, the summary is shown on the job page, and the whole run folder is uploaded.
 - **Docs:** `prerequisites.md`, this changelog, `lessons-learned.md`.
+- **Healing (environment):** the shared demo's date format changed to `dd-yyyy-mm`, failing TC-PIM-012 and TC-PIM-015.
+  Both now read the format from the field placeholder (`PersonalDetailsPage.dateFormat()` / `formatDate()`); expected behavior unchanged.
 
 ## 2026-12-02 - Restructure
 

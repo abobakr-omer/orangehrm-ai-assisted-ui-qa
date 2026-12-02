@@ -1,0 +1,233 @@
+{
+  "runId": "2026-12-02_031953",
+  "startedAt": "2026-12-02T01:19:53.145Z",
+  "durationSeconds": 198,
+  "overallStatus": "passed",
+  "environment": "https://opensource-demo.orangehrmlive.com",
+  "browsers": [
+    "chromium"
+  ],
+  "gitCommit": "c481d70",
+  "gitBranch": "main",
+  "ci": false,
+  "node": "v24.19.0",
+  "counts": {
+    "total": 26,
+    "passed": 25,
+    "expectedFailures": 1,
+    "failed": 0,
+    "flaky": 0,
+    "skipped": 0
+  },
+  "tests": [
+    {
+      "id": "TC-AUTH-001",
+      "title": "TC-AUTH-001 - Login with valid Admin credentials redirects to Dashboard",
+      "file": "auth.spec.ts",
+      "outcome": "expected",
+      "status": "passed",
+      "durationMs": 3661
+    },
+    {
+      "id": "TC-AUTH-002",
+      "title": "TC-AUTH-002 - Login with wrong username and wrong password shows Invalid credentials",
+      "file": "auth.spec.ts",
+      "outcome": "expected",
+      "status": "passed",
+      "durationMs": 5298
+    },
+    {
+      "id": "TC-AUTH-003",
+      "title": "TC-AUTH-003 - Login with valid username but wrong password is rejected",
+      "file": "auth.spec.ts",
+      "outcome": "expected",
+      "status": "passed",
+      "durationMs": 3576
+    },
+    {
+      "id": "TC-AUTH-004",
+      "title": "TC-AUTH-004 - Login with unknown username and plausible password is rejected",
+      "file": "auth.spec.ts",
+      "outcome": "expected",
+      "status": "passed",
+      "durationMs": 3507
+    },
+    {
+      "id": "TC-AUTH-005",
+      "title": "TC-AUTH-005 - Login with both fields empty shows Required on both",
+      "file": "auth.spec.ts",
+      "outcome": "expected",
+      "status": "passed",
+      "durationMs": 2837
+    },
+    {
+      "id": "TC-AUTH-006",
+      "title": "TC-AUTH-006 - Login with empty Username only shows Required under Username",
+      "file": "auth.spec.ts",
+      "outcome": "expected",
+      "status": "passed",
+      "durationMs": 2992
+    },
+    {
+      "id": "TC-AUTH-007",
+      "title": "TC-AUTH-007 - Login with empty Password only shows Required under Password",
+      "file": "auth.spec.ts",
+      "outcome": "expected",
+      "status": "passed",
+      "durationMs": 2879
+    },
+    {
+      "id": "TC-AUTH-008",
+      "title": "TC-AUTH-008 - Forgot Password link navigates to Reset Password request screen",
+      "file": "auth.spec.ts",
+      "outcome": "expected",
+      "status": "passed",
+      "durationMs": 3535
+    },
+    {
+      "id": "TC-AUTH-009",
+      "title": "TC-AUTH-009 - Reset Password submit with empty Username shows Required",
+      "file": "auth.spec.ts",
+      "outcome": "expected",
+      "status": "passed",
+      "durationMs": 3330
+    },
+    {
+      "id": "TC-AUTH-010",
+      "title": "TC-AUTH-010 - Cancel on Reset Password returns to Login with default state",
+      "file": "auth.spec.ts",
+      "outcome": "expected",
+      "status": "passed",
+      "durationMs": 6239
+    },
+    {
+      "id": "TC-AUTH-011",
+      "title": "TC-AUTH-011 - Logout from an authenticated session redirects to Login",
+      "file": "auth.spec.ts",
+      "outcome": "expected",
+      "status": "passed",
+      "durationMs": 5185
+    },
+    {
+      "id": "TC-AUTH-012",
+      "title": "TC-AUTH-012 - After Logout, direct navigation to a protected URL redirects back to Login",
+      "file": "auth.spec.ts",
+      "outcome": "expected",
+      "status": "passed",
+      "durationMs": 5653
+    },
+    {
+      "id": "TC-PIM-006",
+      "title": "TC-PIM-006 - Add Employee with valid unique AIQA First/Last Name creates the record and redirects to Personal Details",
+      "file": "pim-add-employee.spec.ts",
+      "outcome": "expected",
+      "status": "passed",
+      "durationMs": 12870
+    },
+    {
+      "id": "TC-PIM-007",
+      "title": "TC-PIM-007 - Add Employee with both First/Last Name empty is blocked with Required validation",
+      "file": "pim-add-employee.spec.ts",
+      "outcome": "expected",
+      "status": "passed",
+      "durationMs": 7150
+    },
+    {
+      "id": "TC-PIM-008",
+      "title": "TC-PIM-008 - Add Employee with only First Name provided is blocked with Required on Last Name",
+      "file": "pim-add-employee.spec.ts",
+      "outcome": "expected",
+      "status": "passed",
+      "durationMs": 6281
+    },
+    {
+      "id": "TC-PIM-009",
+      "title": "TC-PIM-009 - Add Employee with only Last Name provided is blocked with Required on First Name",
+      "file": "pim-add-employee.spec.ts",
+      "outcome": "expected",
+      "status": "passed",
+      "durationMs": 6930
+    },
+    {
+      "id": "TC-PIM-010",
+      "title": "TC-PIM-010 - Add Employee with only Middle Name filled does not satisfy required validation",
+      "file": "pim-add-employee.spec.ts",
+      "outcome": "expected",
+      "status": "passed",
+      "durationMs": 7501
+    },
+    {
+      "id": "TC-PIM-016",
+      "title": "TC-PIM-016 - Add Employee with a duplicate Employee Id is rejected without data corruption",
+      "file": "pim-add-employee.spec.ts",
+      "outcome": "expected",
+      "status": "passed",
+      "durationMs": 15401
+    },
+    {
+      "id": "TC-PIM-001",
+      "title": "TC-PIM-001 - Employee List loads with documented columns and a valid Records Found count",
+      "file": "pim-employee-list.spec.ts",
+      "outcome": "expected",
+      "status": "passed",
+      "durationMs": 4898
+    },
+    {
+      "id": "TC-PIM-002",
+      "title": "TC-PIM-002 - Search by a known unique name returns only the matching record",
+      "file": "pim-employee-list.spec.ts",
+      "outcome": "expected",
+      "status": "passed",
+      "durationMs": 14431
+    },
+    {
+      "id": "TC-PIM-003",
+      "title": "TC-PIM-003 - Search with a non-matching Employee Id shows an empty result state (PRODUCT_DEFECT: BUG-PIM-001)",
+      "file": "pim-employee-list.spec.ts",
+      "outcome": "expected",
+      "status": "failed",
+      "durationMs": 9557,
+      "knownDefect": "BUG-PIM-001: alphanumeric Employee Id leaves stale results (evidence/bugs/BUG-PIM-001.md)"
+    },
+    {
+      "id": "TC-PIM-004",
+      "title": "TC-PIM-004 - Reset after a search clears filters and restores the unfiltered list",
+      "file": "pim-employee-list.spec.ts",
+      "outcome": "expected",
+      "status": "passed",
+      "durationMs": 6244
+    },
+    {
+      "id": "TC-PIM-012",
+      "title": "TC-PIM-012 - Edit and save License Expiry Date and Gender persist after reload",
+      "file": "pim-personal-details.spec.ts",
+      "outcome": "expected",
+      "status": "passed",
+      "durationMs": 15032
+    },
+    {
+      "id": "TC-PIM-013",
+      "title": "TC-PIM-013 - Personal Details Save with First Name cleared is blocked with Required validation",
+      "file": "pim-personal-details.spec.ts",
+      "outcome": "expected",
+      "status": "passed",
+      "durationMs": 13011
+    },
+    {
+      "id": "TC-PIM-014",
+      "title": "TC-PIM-014 - Changing Gender on Personal Details is saved and persists after reload",
+      "file": "pim-personal-details.spec.ts",
+      "outcome": "expected",
+      "status": "passed",
+      "durationMs": 14070
+    },
+    {
+      "id": "TC-PIM-015",
+      "title": "TC-PIM-015 - Malformed License Expiry Date is rejected with an inline validation message",
+      "file": "pim-personal-details.spec.ts",
+      "outcome": "expected",
+      "status": "passed",
+      "durationMs": 13218
+    }
+  ]
+}

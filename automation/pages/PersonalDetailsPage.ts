@@ -30,6 +30,24 @@ export class PersonalDetailsPage {
     await expect(this.firstNameInput).not.toHaveValue('');
   }
 
+  /**
+   * The demo's date format is an admin setting (Localization) that other users of the shared demo can change.
+   * Read it from the field's placeholder (e.g. 'yyyy-dd-mm' or 'dd-yyyy-mm') instead of hard-coding it.
+   */
+  async dateFormat(): Promise<string> {
+    const placeholder = await this.licenseExpiryDateInput.getAttribute('placeholder');
+    if (!placeholder || !/yyyy/.test(placeholder) || !/mm/.test(placeholder) || !/dd/.test(placeholder)) {
+      throw new Error('Unexpected date placeholder: ' + placeholder);
+    }
+    return placeholder;
+  }
+
+  /** Formats a calendar date in the demo's current date format. */
+  async formatDate(year: number, month: number, day: number): Promise<string> {
+    const pad = (n: number) => String(n).padStart(2, '0');
+    return (await this.dateFormat()).replace('yyyy', String(year)).replace('mm', pad(month)).replace('dd', pad(day));
+  }
+
   async setLicenseExpiryDate(date: string) {
     await this.licenseExpiryDateInput.fill(date);
   }

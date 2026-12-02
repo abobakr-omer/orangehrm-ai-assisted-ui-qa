@@ -17,12 +17,14 @@ test.describe('PIM - Employee Personal Details', () => {
     employeeCleanup.track(`${firstName} ${lastName}`);
     await personalDetailsPage.expectOnPersonalDetails();
 
-    await personalDetailsPage.setLicenseExpiryDate('2030-01-01');
+    // Day and month differ (15 / 03) so a wrong field order cannot pass by accident.
+    const expiry = await personalDetailsPage.formatDate(2030, 3, 15);
+    await personalDetailsPage.setLicenseExpiryDate(expiry);
     await personalDetailsPage.selectGenderByLabel('Male');
     await personalDetailsPage.save();
 
     await page.reload();
-    await expect(personalDetailsPage.licenseExpiryDateInput).toHaveValue('2030-01-01');
+    await expect(personalDetailsPage.licenseExpiryDateInput).toHaveValue(expiry);
     await personalDetailsPage.expectGenderSelected('Male');
   });
 
@@ -67,7 +69,8 @@ test.describe('PIM - Employee Personal Details', () => {
 
     await personalDetailsPage.setLicenseExpiryDate('99/99/9999');
     await personalDetailsPage.save();
-    await personalDetailsPage.expectDateValidationMessage('Should be a valid date in yyyy-dd-mm format');
+    const format = await personalDetailsPage.dateFormat();
+    await personalDetailsPage.expectDateValidationMessage(`Should be a valid date in ${format} format`);
     await personalDetailsPage.expectOnPersonalDetails();
   });
 });
