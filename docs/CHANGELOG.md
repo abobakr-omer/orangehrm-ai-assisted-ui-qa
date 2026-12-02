@@ -2,8 +2,8 @@
 
 ## 2026-12-02 - Run history, routes and intake
 
-- **Run history:** every `npm test` writes `runs/<RUN_ID>/` with `summary.md`, `run-info.json` (date, commit, browser,
-  environment, per-test outcome) and `results.json`; the HTML report and traces stay local and are attached to CI runs.
+- **Run history:** every `npm test` writes `runs/<RUN_ID>/` with `summary.md` and `run-info.json` (date, commit, browser,
+  environment, per-test outcome); raw `results.json`, the HTML report and traces stay local and are attached to CI runs.
   `npm run report` opens the latest run.
 - **Two routes:** Manual (1 → 2 → 3 → 4) and Automation (1 → 2 → 3 → 5 → 7, healing on request), with a status check
   and route choice before any work.

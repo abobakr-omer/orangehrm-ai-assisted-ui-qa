@@ -67,7 +67,7 @@ Each run creates one folder in [`runs/`](runs/):
 
 - `summary.md` - the result table (passed, expected failures, failed, flaky, skipped)
 - `run-info.json` - date, git commit, browser, environment and every test's outcome
-- `results.json` - raw Playwright results
+- `results.json` - raw Playwright results (local and CI only - it contains machine paths)
 - `report/` and `test-results/` - HTML report, traces and screenshots (kept locally, attached to CI runs)
 
 A healthy run reads **25 passed · 1 expected failure**: the expected failure is TC-PIM-003, which keeps guarding BUG-PIM-001 until it is fixed.

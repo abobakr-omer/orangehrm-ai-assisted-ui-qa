@@ -6,7 +6,7 @@ Each test run writes one folder here, named by its run id (a local timestamp suc
 |---|---|---|
 | `summary.md` | yes | Readable result table: counts, failures, expected failures |
 | `run-info.json` | yes | What was tested: date, git commit, browser, environment, per-test outcome |
-| `results.json` | yes | Raw Playwright JSON results |
+| `results.json` | no (local / CI artifact) | Raw Playwright JSON results (contains local file paths) |
 | `report/` | no (local / CI artifact) | Full HTML report - open with `npm run report` |
 | `test-results/` | no (local / CI artifact) | Traces, screenshots and videos of failures |
 
